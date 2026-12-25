@@ -11,7 +11,8 @@
 | `portfolio-construction.ipynb` | Phase 6: risk model, benchmark-relative optimiser, forecast vs realised risk, sensitivity (about 4 minutes) |
 | `momentum-variants-and-risk.ipynb` | Phase 7: residual and volatility-managed momentum, risk-forecast diagnostics, alpha-aligned risk model (about 4 minutes) |
 | `attribution-and-inference.ipynb` | Phase 8: all 47 variants rebuilt; T-bill Sharpe ratios, factor attribution, bootstrap tests, deflated Sharpe ratio, probability of backtest overfitting (about 8 minutes the first time, then cached) |
-| `mts/` | Package used by every notebook: `data` (cleaning, point-in-time universe), `baseline` (the `main.ipynb` strategy), `arima` (the ARIMA views), `backtest`, `signals`, `risk`, `optimize`, `strategies` (every variant tested), `factors` (Fama-French download), `inference` (bootstrap, deflated Sharpe, PBO), `plotting`, `config` |
+| `mts/` | Package used by every notebook: `data` (cleaning, point-in-time universe, one listing per issuer), `issuers` (which tickers are one company, by date), `baseline` (the `main.ipynb` strategy), `arima` (the ARIMA views), `backtest`, `signals`, `risk`, `optimize`, `strategies` (every variant tested), `factors` (Fama-French download), `inference` (bootstrap, deflated Sharpe, PBO), `plotting`, `config` |
+| `scripts/` | One-off analyses behind the share-class correction (A1) and the stopped-stock sensitivity test (A3); run with `PYTHONPATH=. python scripts/<name>.py` |
 | `tests/` | Unit tests on synthetic data (Black-Litterman identities, Grinold alpha, point-in-time IC, risk model, optimiser constraints); no Bloomberg data needed |
 | `results/` | Tables behind every Phase 5–8 number in the README, the docs and the research note, as CSV |
 | `note/` | The research note (`research-note.pdf`), its LaTeX source, and `build_note.py`, which fills every number in it from `results/` and compiles it with `pdflatex` |
@@ -25,7 +26,7 @@
 
 The data is not in this repository: it is too large for GitHub and may not be redistributable. The notebook expects:
 
-- `tickers/SPX as of <date>.xlsx`: quarterly snapshots of S&P 500 constituents, 2000–2023 (columns include `Ticker`)
+- `tickers/SPX as of <date>.xlsx`: dated constituent files of S&P 500 members, 1999-12-31 to 2023-12-31 (168 files covering 97 quarters, at most two in a quarter) (columns include `Ticker`)
 - `tickers/spx_companies_historical_data.csv`: daily data for each ticker, with these columns:
   `ticker, date, PX_OPEN, PX_HIGH, PX_LOW, PX_LAST, PX_VOLUME, DVD_YLD_IND, EPS, BOOK_VAL_PER_SH, CUR_MKT_CAP`
 
@@ -46,4 +47,4 @@ python note/build_note.py                     # rebuild the research note from r
 ```
 
 `signal-research.ipynb` first checks that the `mts` package reproduces the baseline exactly (Sharpe 0.52,
-453% turnover), and `attribution-and-inference.ipynb` checks results reported in Phases 1–6 before using them.
+456% turnover), and `attribution-and-inference.ipynb` checks results reported in Phases 1–6 before using them.

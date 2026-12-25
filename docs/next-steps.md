@@ -6,13 +6,13 @@ Phase 5 covered the signal research in section 2 below (evaluating each signal, 
 
 ### What a re-check of the results found
 
-These checks were run on the existing pipeline (2010–2023, top-50 universe, after 10 bps costs). They change where the project should go next.
+These checks were run on the pipeline (2010–2023, top-50 universe, after 10 bps costs). The ARIMA orders, beta and alpha, and concentration rows were recomputed after the share-class correction (`results/a1_baseline_diagnostics.csv`); the rank IC and execution-lag rows were computed before it and have not been rerun. They change where the project should go next.
 
 | Check | Result | What it means |
 |---|---|---|
-| ARIMA orders chosen (4,049 fits) | 63% are (0,0,0) and another 12% are (0,0,1) | The "ARIMA views" are mostly each stock's historical average return |
-| Beta and alpha vs the S&P 500 proxy (daily, Newey-West) | Beta 1.01, alpha +1.45% a year, t = 0.57 | The extra volatility is not market exposure; it is stock-specific risk |
-| Concentration | Median 7 names held; 3 or more names at the 20% cap in 73% of rebalances | The portfolio is a few concentrated bets, so low t-statistics are almost built in |
+| ARIMA orders chosen (2,796 fits used by the baseline) | 63% are (0,0,0) and another 12% are (0,0,1) | The "ARIMA views" are mostly each stock's historical average return |
+| Beta and alpha vs the S&P 500 proxy (daily, Newey-West) | Beta 1.02, alpha +1.51% a year, t = 0.58 | The extra volatility is not market exposure; it is stock-specific risk |
+| Concentration | Median 7 names held; 3 or more names at the 20% cap in 70% of rebalances | The portfolio is a few concentrated bets, so low t-statistics are almost built in |
 | Rank IC: how well each signal ranks next-quarter returns (56 quarters) | ARIMA view +0.065 (t 2.3), plain historical mean +0.079 (t 2.5), 12-1 momentum +0.015 (t 0.5) | The ARIMA views are the only signal with measurable skill; momentum has almost none in this universe |
 | One-day execution lag (decide on the close, trade the next day) | Sharpe 0.52 → 0.51 | Trading on the close the signal was observed at does not inflate the results |
 
@@ -42,7 +42,7 @@ These checks were run on the existing pipeline (2010–2023, top-50 universe, af
 | Idea | Why |
 |---|---|
 | ~~Factor regressions against Fama-French 5 factors plus momentum~~ | Done in Phase 8: the baseline's extra return is a momentum-and-growth tilt; no factor alpha is significant |
-| ~~Use real T-bill rates for the risk-free rate~~ | Done in Phase 8, for every Sharpe ratio and, as a check, inside the baseline's views (Sharpe 0.625 → 0.623) |
+| ~~Use real T-bill rates for the risk-free rate~~ | Done in Phase 8, for every Sharpe ratio and, as a check, inside the baseline's views (Sharpe 0.625 → 0.626) |
 | Sector classifications (GICS) | Enables sector attribution, sector-neutral momentum and sector caps; in 2023 the strategy was effectively a sector bet against tech |
 
 ### 4. Portfolio construction

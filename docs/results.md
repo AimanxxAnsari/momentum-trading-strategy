@@ -6,16 +6,16 @@ Every result of the project, phase by phase, with all charts. 2010–2023 unless
 
 ## Phases 1–4: the baseline strategy
 
-2010–2023, walk-forward, after 10 bps costs, price returns. Sharpe ratios in Phases 1–7 subtract a constant 3% risk-free rate; with the actual T-bill rate (Phase 8) every Sharpe ratio is 0.10–0.13 higher and the strategy trails the S&P 500 proxy (0.625 vs 0.640):
+2010–2023, walk-forward, after 10 bps costs, price returns. Sharpe ratios in Phases 1–7 subtract a constant 3% risk-free rate; with the actual T-bill rate (Phase 8) every Sharpe ratio is 0.10–0.13 higher and the strategy trails the S&P 500 proxy (0.625 vs 0.634):
 
 | | CAGR | Volatility | Sharpe | Max drawdown | Turnover / yr | t-stat vs S&P | 2023 |
 |---|---|---|---|---|---|---|---|
-| **Strategy** | **12.2%** | 20.4% | **0.52** | −33.0% | 453% | 0.58 | 11.5% |
-| Equal-weight top 50 | 10.1% | 16.8% | 0.48 | −31.1% | 67% | −1.46 | 23.1% |
-| Cap-weight top 50 | 11.5% | 17.9% | 0.53 | −30.0% | 22% | 0.51 | 37.2% |
-| Cap-weight S&P 500 (index proxy) | 11.1% | 17.5% | 0.52 | −33.6% | 8% | — | 25.7% |
+| **Strategy** | **12.2%** | 20.5% | **0.52** | −33.2% | 456% | 0.64 | 13.2% |
+| Equal-weight top 50 | 10.0% | 16.8% | 0.48 | −30.8% | 69% | −1.38 | 21.2% |
+| Cap-weight top 50 | 11.3% | 17.7% | 0.53 | −29.8% | 26% | 0.41 | 35.2% |
+| Cap-weight S&P 500 (index proxy) | 10.9% | 17.5% | 0.51 | −33.6% | 10% | — | 24.6% |
 
-The S&P 500 proxy tracks the real index closely: 25.6% vs 24.2% before costs in 2023, and 11.1% vs about 10.9% a year over 2010–2023.
+The S&P 500 proxy tracks the real index closely: 24.6% after costs in 2023 against 24.2% for the real index, and 10.9% vs about 10.9% a year over 2010–2023.
 
 ### Year by year
 
@@ -31,19 +31,19 @@ Drawdowns are similar to the index's, but the strategy's rolling 3-year Sharpe h
 
 ### Where the return comes from
 
-Each layer was added one at a time. Momentum, the optimiser and the ARIMA views each move the Sharpe ratio by 0.03 or less, while turnover rises nearly sevenfold.
+Each layer was added one at a time. Momentum (+0.01), the optimiser (−0.01) and the ARIMA views (+0.04) each move the Sharpe ratio by 0.04 or less, while turnover rises nearly sevenfold.
 
 ![Sharpe and turnover by layer](../images/layers.png)
 
 ### How sensitive the result is
 
-Across 13 variants of the settings and costs, the Sharpe ranges from 0.43 to 0.60. None is statistically significant (best t-statistic ≈ 1.2).
+Across 13 variants of the settings and costs, the Sharpe ranges from 0.43 to 0.62 (S&P proxy: 0.51). None is statistically significant (best t-statistic 1.48).
 
 ![Sharpe across settings](../images/sensitivity.png)
 
 ### Transaction costs
 
-The strategy trades a lot, so costs matter: its edge over the S&P 500 proxy disappears at about **45 bps** per trade.
+The strategy trades a lot, so costs matter: its edge over the S&P 500 proxy disappears at about **49 bps** per trade.
 
 ![Excess return by transaction cost](../images/cost_breakeven.png)
 
@@ -55,13 +55,13 @@ Running the same momentum selection on all ~500 members made results **worse**. 
 
 ### Reducing turnover
 
-Moving only 50% of the way to the target each quarter halves turnover (453% → 225%) and raises the Sharpe to 0.58 (t-statistic 1.15). No-trade bands barely help, because most trades are whole-position swaps. This was found after testing several variants, so it needs confirming on fresh data.
+Moving only 50% of the way to the target each quarter halves turnover (456% → 226%) and raises the Sharpe to 0.58 (t-statistic 1.23). No-trade bands barely help, because most trades are whole-position swaps. This was found after testing several variants, so it needs confirming on fresh data.
 
 ![Turnover vs Sharpe](../images/turnover_tradeoff.png)
 
 ### 2023 test year
 
-Momentum at the end of 2022 pointed towards energy and defensive stocks, while 2023 was led by mega-cap tech: 11.5% for the strategy against 25.7% for the S&P proxy.
+Momentum at the end of 2022 pointed towards energy and defensive stocks, while 2023 was led by mega-cap tech: 13.2% for the strategy against 24.6% for the S&P proxy.
 
 ![2023 backtest](../images/backtest_2023.png)
 
@@ -76,24 +76,24 @@ Monthly, 2003–2023, point-in-time S&P 500 (about 500 stocks) and its 50 larges
 ![Rank IC by signal](../images/phase5_ic.png)
 
 * **No momentum premium.** In the full S&P 500 no signal has a significant information coefficient (IC) at
-  1, 3, 6 or 12 months. 12-1 momentum's top-minus-bottom quintile earned −1.8% a year (t −0.41); it crashed
+  1, 3, 6 or 12 months. 12-1 momentum's top-minus-bottom quintile earned −1.9% a year (t −0.42); it crashed
   in the 2009 rebound and never recovered.
 * **The historical-mean signal is the 2017–2023 growth rally.** It is the only significant signal in the top 50
-  (3-month IC 0.056, t 2.5), but its IC is 0.001 in 2003–2009, 0.034 in 2010–2016 and 0.136 in 2017–2023, and
-  it falls to t 1.21 once momentum, size, volatility, value and reversal are controlled for (Fama-MacBeth). It
+  (3-month IC 0.054, t 2.5), but its IC is 0.001 in 2003–2009, 0.034 in 2010–2016 and 0.130 in 2017–2023, and
+  it falls to t 1.18 once momentum, size, volatility, value and reversal are controlled for (Fama-MacBeth). It
   is correlated −0.35 with book-to-price: it picks growth stocks.
 
 ![Quintile spreads](../images/phase5_quintile_spreads.png)
 
 * **Grinold alphas** (alpha = IC × volatility × z-score, IC estimated only from past data) make the portfolio
-  follow its signal: the transfer coefficient rises from about 0.16 to 0.70, and it holds 12–23 names instead
+  follow its signal: the transfer coefficient rises from about 0.16 to 0.71, and it holds 12–23 names instead
   of 7. With no alpha, the optimiser returns the market portfolio, as it should.
 * **But the signals are weak and max-Sharpe overtrades them.** A momentum alpha with a standard deviation of
-  0.8% a year still produces 344% turnover and a Sharpe of 0.42. The historical-mean alpha reaches 0.54 but
-  with a −50.5% drawdown in 2021-22, holding Tesla and Mastercard at the 20% cap.
+  0.8% a year still produces 340% turnover and a Sharpe of 0.41. The historical-mean alpha reaches 0.54 but
+  with a −50.3% drawdown in 2021-22, holding Tesla and Mastercard at the 20% cap.
 * **Since 2005, nothing beats cap-weighting** (Sharpe 0.32 for both benchmarks, including 2008-09).
 * **A bug in the ARIMA views:** they were median, not expected, returns, which penalised volatile stocks.
-  Correcting them raises the baseline's Sharpe from 0.52 to 0.60 (t 1.26, not significant).
+  Correcting them raises the baseline's Sharpe from 0.52 to 0.60 (t 1.34, not significant).
 
 ![Alpha portfolios: Sharpe vs turnover](../images/phase5_alpha_backtest.png)
 
@@ -116,27 +116,27 @@ and $\kappa = 1$ (trades charged at their real cost).
 
 | | Sharpe | Turnover / yr | Active return | Tracking error | IR (t) | Max drawdown |
 |---|---|---|---|---|---|---|
-| Active: historical mean | 0.54 | 28% | +0.3% | 1.6% | 0.16 (0.61) | −31.3% |
-| Active: momentum 12-1 | 0.54 | 25% | +0.1% | 0.8% | 0.09 (0.34) | −29.5% |
-| Active: composite | 0.54 | 40% | +0.3% | 1.5% | 0.20 (0.74) | −30.1% |
-| Phase 5 max-Sharpe: historical mean | 0.54 | 144% | +2.4% | 9.4% | 0.26 (0.97) | −50.5% |
-| Phase 5 max-Sharpe: momentum 12-1 | 0.42 | 344% | −1.3% | 7.6% | −0.17 (−0.65) | −32.3% |
-| Cap-weight top 50 | 0.53 | 22% | — | — | — | −30.0% |
+| Active: historical mean | 0.54 | 33% | +0.3% | 1.6% | 0.21 (0.78) | −31.2% |
+| Active: momentum 12-1 | 0.53 | 29% | +0.1% | 0.8% | 0.13 (0.50) | −29.4% |
+| Active: composite | 0.53 | 43% | +0.3% | 1.4% | 0.21 (0.78) | −30.1% |
+| Phase 5 max-Sharpe: historical mean | 0.54 | 145% | +2.7% | 9.5% | 0.29 (1.08) | −50.3% |
+| Phase 5 max-Sharpe: momentum 12-1 | 0.41 | 340% | −1.1% | 7.5% | −0.15 (−0.56) | −32.2% |
+| Cap-weight top 50 | 0.53 | 26% | — | — | — | −29.8% |
 
 ![Value relative to the cap-weighted top 50](../images/phase6_relative_value.png)
 
-* **The construction problem is solved.** The same or a higher Sharpe ratio for a fifth of the turnover or
-  less (the benchmark itself turns over 22% from index changes), tracking error of 0.8–1.6% instead of
-  7.6–9.4%, and drawdowns within 1.3 points of the benchmark's (−30.0%). The portfolios hold 44–48 names, and 86–89% of their active risk is stock-specific.
+* **The construction problem is solved.** About the same Sharpe ratio as the benchmark for a third of the turnover or
+  less (the benchmark itself turns over 26% from index changes), tracking error of 0.8–1.6% instead of
+  7.5–9.5%, and drawdowns within 1.4 points of the benchmark's (−29.8%). The portfolios hold 44–48 names, and 85–89% of their active risk is stock-specific.
 * **Which exposes how little the alphas are worth:** +0.1% to +0.3% a year, none significant, and +0.1%,
   −0.1% and +0.2% over 2005–2023.
 * **The optimised portfolios were riskier than forecast.** Realised tracking error divided by the forecast (the bias
-  statistic) is 1.17 for the historical mean, at the edge of the range expected from an accurate model
-  (0.81–1.19), and 1.32–1.57 for the other two. Phase 7 finds why: not the risk model itself, which is
+  statistic) is 1.14 for the historical mean, inside the range expected from an accurate model
+  (0.81–1.19), and 1.28 and 1.21 for the other two, slightly above it. Phase 7 finds why: not the risk model itself, which is
   accurate for random portfolios, but misalignment between the alpha and the risk model.
 * **Sensitivity** (every setting reported): more active risk adds a little return for the historical mean
-  (+1.3% at 3.9% tracking error, t 1.20) and none for momentum; a higher trading penalty cuts turnover to
-  11–15% at no cost in return.
+  (+1.4% at 4.0% tracking error, t 1.31) and none for momentum; a higher trading penalty cuts turnover to
+  15–18% at no cost in return.
 
 ![Sensitivity to risk aversion and trading penalty](../images/phase6_sensitivity.png)
 
@@ -152,26 +152,26 @@ most 2×) on the S&P 500 top-minus-bottom momentum quintile, 245 months, before 
 
 | | Return / yr | Sharpe (t) | Max drawdown | Worst month | Skewness |
 |---|---|---|---|---|---|
-| 12-1 momentum, raw | −1.0% | −0.05 (−0.23) | −71.8% | −33.6% | −0.89 |
-| 12-1 momentum, volatility-managed | +4.0% | 0.31 (1.50) | −29.5% | −11.3% | +0.45 |
-| Residual momentum, raw | +1.0% | 0.09 (0.39) | −33.2% | −13.7% | −0.25 |
-| Residual momentum, volatility-managed | +2.4% | 0.19 (0.89) | −35.4% | −12.8% | +0.19 |
+| 12-1 momentum, raw | −1.1% | −0.06 (−0.25) | −71.8% | −33.6% | −0.89 |
+| 12-1 momentum, volatility-managed | +3.9% | 0.30 (1.47) | −29.5% | −11.3% | +0.43 |
+| Residual momentum, raw | +1.1% | 0.09 (0.42) | −33.2% | −13.7% | −0.23 |
+| Residual momentum, volatility-managed | +2.4% | 0.18 (0.87) | −35.4% | −12.8% | +0.16 |
 
 ![Volatility-managed momentum](../images/phase7_vol_managed_momentum.png)
 
 * **Volatility management removes the momentum crash** (−71.8% → −29.5% drawdown, worst month −33.6% → −11.3%),
-  reproducing the paper; the higher return is not significant (t 1.50).
+  reproducing the paper; the higher return is not significant (t 1.47).
 * **Residual momentum** (Blitz, Huij & Martens 2011; market factor only) is steadier than 12-1 momentum in the
-  top 50 (3-month IC positive in all three sub-periods; quintile spread +4.6% a year, t 1.62) but has no premium
+  top 50 (3-month IC positive in all three sub-periods; quintile spread +4.7% a year, t 1.67) but has no premium
   in the full S&P 500 and adds nothing once 12-1 momentum is controlled for.
-* **Neither helps the long-only top-50 portfolio:** through the Phase 6 optimiser both earn 0.0% a year
+* **Neither helps the long-only top-50 portfolio:** through the Phase 6 optimiser they earn +0.0% and +0.1% a year
   against the cap-weighted top 50. There is no momentum information there to scale.
 * **The risk model was accurate all along.** Exponential weighting, Phase 6's suggested fix, makes the
   forecasts slightly worse. The model's bias statistic is 0.98 for 11,200 random active portfolios and 0.98
   for specific risk; only optimised portfolios were under-forecast, because the optimiser bets along the alpha,
   which the model had no factor for. Adding the alpha as a factor (Lee & Stefek 2008) brings the
-  historical-mean portfolio from 1.17 to 1.10, within the range of an accurate model. Momentum stays at 1.52,
-  driven by two extreme quarters (Q3 2020, +5.3 standard deviations; Q3 2015, −4.9).
+  historical-mean portfolio from 1.14 to 1.07, within the range of an accurate model. Momentum stays at 1.23,
+  driven by two extreme quarters (Q3 2020, +4.2 standard deviations; Q3 2015, −2.8); without the two largest it is 1.04.
 
 ![Bias statistics](../images/phase7_bias.png)
 
@@ -186,27 +186,91 @@ from [Kenneth French's data library](https://mba.tuck.dartmouth.edu/pages/facult
 
 | | Sharpe (T-bill) | vs S&P 500 proxy (bootstrap p) | Factor alpha vs S&P 500 proxy (t) | Momentum loading | CMA loading |
 |---|---|---|---|---|---|
-| Baseline | 0.625 | −0.015 (0.91) | +0.69% (0.30) | +0.22 | −0.24 |
-| Best variant by Sharpe (max weight 10%) | 0.715 | +0.075 (0.51) | +1.67% (0.97) | +0.20 | −0.16 |
-| Best variant by IR (ARIMA views corrected) | 0.703 | +0.063 (0.66) | +2.41% (1.02) | +0.23 | −0.33 |
-| Phase 6 active, historical mean | 0.660 | +0.020 (0.73) | +0.34% (0.43) | +0.04 | −0.14 |
-| Cap-weight S&P 500 proxy | 0.640 | — | — | — | — |
+| Baseline | 0.625 | −0.008 (0.95) | +0.84% (0.37) | +0.21 | −0.27 |
+| Best variant by Sharpe and by IR (max weight 10%) | 0.735 | +0.101 (0.36) | +2.10% (1.23) | +0.20 | −0.16 |
+| ARIMA views corrected | 0.705 | +0.072 (0.61) | +2.61% (1.11) | +0.23 | −0.35 |
+| Phase 6 active, historical mean | 0.655 | +0.022 (0.71) | +0.31% (0.40) | +0.04 | −0.13 |
+| Cap-weight S&P 500 proxy | 0.634 | — | — | — | — |
 
 ![Factor tilts relative to the S&P 500 proxy](../images/phase8_factor_tilts.png)
 
 * **Real risk-free rate.** The T-bill averaged 0.84% a year, not 3%. Every Sharpe ratio rises by 0.10–0.13,
-  and the baseline now trails the S&P 500 proxy (0.625 vs 0.640). Using the T-bill inside the baseline's
-  Black-Litterman views too barely changes it (Sharpe 0.623).
-* **Attribution.** Relative to the S&P 500 proxy, the baseline is long momentum (+0.22, t 10.5) and tilted
-  against conservative-investment and value stocks (CMA −0.24, HML −0.13): what is left is +0.69% a year
-  (t 0.30). The Phase 6 portfolio has the cap-weighted top 50's mega-cap tilts. Across all 47 variants, factor
-  alpha t-statistics range from −1.79 to +1.02.
-* **Sharpe differences** (block bootstrap): none has a p-value below 0.37.
-* **Multiple testing.** The best of 47 information ratios (0.338) beats what luck alone would give (0.238 for
-  47 independent tries) but its deflated Sharpe ratio is 0.65, or 0.80–0.85 allowing for how correlated the
+  and the baseline now trails the S&P 500 proxy (0.625 vs 0.634). Using the T-bill inside the baseline's
+  Black-Litterman views too barely changes it (Sharpe 0.626).
+* **Attribution.** Relative to the S&P 500 proxy, the baseline is long momentum (+0.21, t 10.0) and tilted
+  against conservative-investment and value stocks (CMA −0.27, HML −0.12): what is left is +0.84% a year
+  (t 0.37). The Phase 6 portfolio has the cap-weighted top 50's mega-cap tilts. Across all 47 variants, factor
+  alpha t-statistics range from −1.76 to +1.23.
+* **Sharpe differences** (block bootstrap): none has a p-value below 0.36.
+* **Multiple testing.** The best of 47 information ratios (0.395, now the max-weight-10% variant) beats what luck alone would give (0.249 for
+  47 independent tries) but its deflated Sharpe ratio is 0.71, or 0.85–0.90 allowing for how correlated the
   variants are (2.2–4 effective trials); 0.95 is the usual bar.
-* **Overfitting.** Within each group of variants, against its own benchmark, the probability of backtest
-  overfitting is 0.49 (Phases 1–5) and 0.65 (Phases 6–7), and the in-sample winner's IR falls from 0.46–0.49
-  to 0.01–0.12 out of sample.
+* **Overfitting.** The probability of backtest overfitting (PBO) is reported three ways: 0.43 for Phases 1–5
+  (judged against the S&P 500 proxy), 0.63 for Phases 6–7 (judged against the cap-weighted top 50) and 0.57
+  with all 47 variants pooled against the S&P proxy. The variants were grouped because they are judged against different
+  benchmarks, so a PBO across both groups mixes two different questions; the pooled figure lies between the two
+  group figures here, and the highest is the Phases 6–7 group. The in-sample winner's IR falls from 0.50–0.53 to 0.06–0.17 out of sample.
 
 ![Do the trials that did best in 2010–2016 also do best in 2017–2023?](../images/phase8_overfitting.png)
+
+---
+
+## Correction: share classes counted twice
+
+This is a correction to the data layer, not a new trial: the trial count stays 47.
+
+**The bug.** `CUR_MKT_CAP` is the whole company's market cap, repeated on every share class. The universe ranked listings by it, so a company with two classes took two of the 50 slots (GOOG and GOOGL, for example) and was counted twice in the cap-weighted benchmarks. Seven pairs were affected: GOOG/GOOGL, FOX/FOXA, NWS/NWSA, TFCF/TFCFA, UA/UAA, DISCA/DISCK and CMCSA/CMCSK. Caps were never used to infer issuers (CTVA and IDXX are within 0.1% on some dates by chance); the pairs were found from exactly equal caps on days both were index members and checked by hand against company names and dates.
+
+**The fix.** `mts/issuers.py` holds an explicit issuer map with a date range per ticker (tickers are reused by different companies over time). On each date `data.universe()` keeps one listing per issuer, the one with the higher median dollar volume (PX_LAST x PX_VOLUME) over the previous 63 trading days, using only data up to that date, with an alphabetical tie-break. The company cap is counted once. The change is in the data layer, so the panel, the benchmarks, the S&P 500 proxy and every strategy inherit it. It changes the top-50 universe on 114 of the 252 monthly dates from 2003 to 2023 (those from mid-2014 on, mostly GOOG/GOOGL). Existing ARIMA forecasts were not refitted (the forecast depends only on a stock's own price history); the 45 (date, ticker) keys the new universe needed were fitted, and the 4,049 older keys were checked to be unchanged. Old results are kept as `results/<name>_pre_a1.csv`; the figures are compared in `results/a1_before_after.csv`.
+
+**Before and after** (2010-2023, from `results/a1_before_after.csv`):
+
+| Figure | Before | After | Change |
+|---|---|---|---|
+| Baseline CAGR | 12.2% | 12.2% | +0.0 pts |
+| Baseline Sharpe (constant 3%) | 0.520 | 0.520 | +0.000 |
+| Baseline Sharpe (T-bill) | 0.625 | 0.625 | -0.000 |
+| Baseline turnover per year | 453% | 456% | +3 pts |
+| S&P 500 proxy CAGR | 11.1% | 10.9% | -0.2 pts |
+| S&P 500 proxy Sharpe (T-bill) | 0.640 | 0.634 | -0.006 |
+| Cap-weight top 50 CAGR | 11.5% | 11.3% | -0.3 pts |
+| Cap-weight top 50 Sharpe (T-bill) | 0.655 | 0.647 | -0.008 |
+| 12-1 momentum IC, S&P 500, 3 months | -0.001 | -0.001 | +0.000 |
+| Historical-mean IC, top 50, 3 months | 0.056 | 0.054 | -0.002 |
+| Momentum factor max drawdown | -71.8% | -71.8% | -0.0 pts |
+| Baseline factor alpha vs S&P proxy (a year) | 0.7% | 0.8% | +0.2 pts |
+| Baseline momentum loading vs S&P proxy | 0.22 | 0.21 | -0.01 |
+| Best of 47: information ratio | 0.338 | 0.395 | +0.057 |
+| Best of 47: deflated Sharpe, 47 trials | 0.65 | 0.71 | +0.06 |
+| Best of 47: deflated Sharpe, 2.2 effective trials | 0.85 | 0.90 | +0.04 |
+| PBO, Phases 1-5 | 0.49 | 0.43 | -0.07 |
+| PBO, Phases 6-7 | 0.65 | 0.63 | -0.02 |
+| PBO, all 47 pooled | 0.70 | 0.57 | -0.14 |
+| In-sample winner, out-of-sample IR (pooled) | 0.07 | 0.11 | +0.04 |
+
+The baseline itself barely moves (the share-class fix mostly removes duplicates from the benchmarks and from names it never picked). The benchmarks move more, so the baseline's gap to the S&P 500 proxy changes: its T-bill Sharpe ratio is now 0.625 against 0.634, and its excess return over the proxy is 1.7% a year (1.6% before). The best of the 47 variants by information ratio is now the max-weight-10% variant, not the corrected-views variant. Turnover of the cap-weighted benchmarks rises (S&P 500 proxy 8% to 10%, top 50 22% to 26%) because the more liquid share class can change from one quarter to the next. The multiple-testing figures move most: the deflated Sharpe ratio of the best variant rises to 0.71-0.90 and the PBO falls to 0.43, 0.63 and 0.57. The qualitative conclusions hold (no deflated Sharpe ratio reaches 0.95; no Sharpe difference is significant; the baseline's alpha against the factors is not significant), but the earlier figures should not be quoted.
+
+---
+
+## Sensitivity: stocks that stop trading
+
+This is a sensitivity test, not a trial. The backtest keeps a stock that stops trading at its last price, a 0% return. Many such stocks are acquisitions, often at a premium, and some are failures, so the true return is unknown. `scripts/a3_delisting_sensitivity.py` reruns the baseline and two benchmarks, 2010-2023, with the holding marked at -30% and at -100% on the day after its last price (option `stopped_return` of `backtest.simulate`, off by default). Results are in `results/a3_delisting_sensitivity.csv`.
+
+| Portfolio | Stopped holding marked at | CAGR | Sharpe (T-bill) | Stopped stocks held |
+|---|---|---|---|---|
+| Baseline | 0% (current default) | 12.2% | 0.625 | 1 |
+| Baseline | -30% | 11.8% | 0.604 | 1 |
+| Baseline | -100% | 10.6% | 0.543 | 1 |
+| Cap-weight S&P 500 | 0% (current default) | 10.9% | 0.634 | 144 |
+| Cap-weight S&P 500 | -30% | 10.6% | 0.615 | 144 |
+| Cap-weight S&P 500 | -100% | 9.8% | 0.572 | 144 |
+| Cap-weight top 50 | 0% (current default) | 11.3% | 0.647 | 1 |
+| Cap-weight top 50 | -30% | 11.3% | 0.646 | 1 |
+| Cap-weight top 50 | -100% | 11.2% | 0.644 | 1 |
+
+Count of such stocks: 138 index members stopped trading within a quarter in 2010-2023 (`scripts/index_members_stop_trading.py`): index members at a snapshot date that had a price at the snapshot and whose last price in the data is before the last trading day of that quarter. The published baseline held 1 of them (RAI, 2017).
+
+## Limitations that matter for these results
+
+* **Stopped stocks keep their last price.** A holding whose price series ends stays at its last price, a 0% return. Across 2010-2023, 138 index members stopped trading within a quarter (definition above); the published baseline held 1 of them. Many are acquisitions, often at a premium, and some are failures, so 0% is neither a floor nor a ceiling. The sensitivity table above shows that writing stopped holdings off completely (-100%) costs the cap-weighted S&P 500 proxy 1.1 percentage points of CAGR (144 stopped holdings) and the baseline 1.6 (one stopped holding, held at a large weight), and the cap-weighted top 50 0.1. The baseline's Sharpe ratio falls to 0.543 and the proxy's to 0.572, so the baseline stays behind the proxy in both cases.
+* **Price returns only**, no dividends; no sector data; linear transaction costs.
