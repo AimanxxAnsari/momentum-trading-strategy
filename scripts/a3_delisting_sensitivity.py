@@ -33,7 +33,7 @@ def run() -> pd.DataFrame:
             rows.append({"portfolio": name, "stopped holding marked at": label,
                          "CAGR": (curve.iloc[-1] / curve.iloc[0]) ** (1 / years) - 1,
                          "Sharpe, T-bill": inf.sharpe(r, rf),
-                         "stopped stocks held": curve.attrs.get("stopped_held") if mark is not None else
+                         "holdings whose stop falls in a holding window": curve.attrs.get("stopped_held") if mark is not None else
                          bt.simulate(fn, reg.dates, reg.end, stopped_return=0.0)[0].attrs["stopped_held"]})
     return pd.DataFrame(rows)
 

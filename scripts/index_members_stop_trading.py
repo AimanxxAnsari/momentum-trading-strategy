@@ -7,14 +7,14 @@ that precedes the next snapshot (so it did not simply last until the quarter end
 end of the data. Last trading days are read from the price index. Members that never traded after
 the snapshot are counted separately. "Held" means the baseline's target weights at the formation
 date that opens the holding period containing the last price date are positive for that ticker
-(baseline as published, so the issuer rule is switched off for this check)."""
+(baseline on the corrected universe)."""
 
 import argparse
 
 import pandas as pd
 
 from mts import config as C
-from mts import data, issuers, strategies
+from mts import data, strategies
 
 MARGIN_DAYS = (0, 5)          # trading days before the quarter end that still count as "within"
 
@@ -52,9 +52,8 @@ def held_by_baseline(events: pd.DataFrame) -> pd.Series:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--held", action="store_true", help="also check the published baseline's holdings (slow)")
+    ap.add_argument("--held", action="store_true", help="also check the baseline's holdings (slow)")
     args = ap.parse_args()
-    issuers.ISSUER_SPELLS = ()
     ev = stop_events()
     print(f"members stopping before the last trading day of their quarter: {len(ev)} "
           f"({ev['ticker'].nunique()} distinct tickers)")
@@ -63,11 +62,11 @@ if __name__ == "__main__":
     print(ev.groupby(ev["snapshot"].dt.year).size().to_string())
     if args.held:
         ev["held"] = held_by_baseline(ev)
-        print(f"held by the published baseline when they stopped: {int(ev['held'].sum())} of {len(ev)}")
+        print(f"held by the baseline when they stopped: {int(ev['held'].sum())} of {len(ev)}")
         print(f"  among those at least 5 days before quarter end: "
               f"{int(ev.loc[ev['days_before_quarter_end'] >= 5, 'held'].sum())} of {(ev['days_before_quarter_end'] >= 5).sum()}")
         far = ev["days_before_quarter_end"] >= 5
         pd.DataFrame({"metric": ["members stopping within a quarter", "of which 5 or more trading days before quarter end",
-                                 "held by the published baseline when they stopped"],
+                                 "held by the baseline when they stopped"],
                       "value": [len(ev), int(far.sum()), int(ev["held"].sum())]}
                      ).to_csv(C.RESULTS_DIR / "a3_stopped_members.csv", index=False)
