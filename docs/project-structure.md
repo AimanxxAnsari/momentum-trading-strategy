@@ -32,7 +32,7 @@ The data is not in this repository: it is too large for GitHub and may not be re
 
 Prices are split-adjusted. `DVD_YLD_IND` and `EPS` are empty in every row. `BOOK_VAL_PER_SH` is stamped at the fiscal period end, before it is published, so Phase 5 lags it by about 3 months.
 
-Phase 8 also uses the daily Fama-French five factors, the daily momentum factor and the monthly 1-month T-bill return from Kenneth French's data library, downloaded by `python -m mts.factors` (public; recorded in `factors/manifest.json`).
+Phase 8 also uses the daily Fama-French five factors, the daily momentum factor and the monthly 1-month T-bill return from Kenneth French's data library, downloaded by `python -m mts.factors` (public; recorded in `factors/manifest.json`). The Phase 8 numbers are tied to the CRSP vintage 202609 recorded there. Ken French updates these files monthly, so a reader who downloads a newer vintage gets slightly different Phase 8 numbers. The download checks each file against the SHA-256 in the manifest and stops with `FactorDataMismatchError` (naming the expected and actual hash and the vintage) if it differs; the manifest is rewritten only by `python -m mts.factors --update-manifest`, which should be passed knowingly. The factor files are not committed because their redistribution is not allowed.
 
 ## Setup
 

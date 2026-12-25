@@ -7,8 +7,8 @@ benchmarks. The map below says which tickers are the same issuer on which dates.
 reused by different companies over time, so every entry has a date range and issuers are never
 inferred from equal or near-equal caps (CTVA and IDXX are within 0.1% on some dates by chance).
 
-How the entries were found (scripts/find_dual_class.py): every pair of listings whose caps agree
-to within 1e-6 on days when both are index members and both have a price, cross-checked against
+How the entries were found (scripts/find_dual_class.py): every pair of listings whose caps are equal
+(identical in the data; the search tolerance is a relative 1e-6) on days when both are index members and both have a price, cross-checked against
 the Name column of the snapshot files. Exactly seven pairs qualify. Each date range starts on the
 first day the listing has a price in the data and ends on its last one.
 

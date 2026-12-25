@@ -125,8 +125,8 @@ and $\kappa = 1$ (trades charged at their real cost).
 
 ![Value relative to the cap-weighted top 50](../images/phase6_relative_value.png)
 
-* **The construction problem is solved.** About the same Sharpe ratio as the benchmark for a third of the turnover or
-  less (the benchmark itself turns over 26% from index changes), tracking error of 0.8–1.6% instead of
+* **The construction problem is solved.** About the same Sharpe ratio as the benchmark for under a third of the max-Sharpe portfolios' turnover
+  (29–43% against 145–340%; the benchmark itself turns over 26% from index changes), tracking error of 0.8–1.6% instead of
   7.5–9.5%, and drawdowns within 1.4 points of the benchmark's (−29.8%). The portfolios hold 44–48 names, and 85–89% of their active risk is stock-specific.
 * **Which exposes how little the alphas are worth:** +0.1% to +0.3% a year, none significant, and +0.1%,
   −0.1% and +0.2% over 2005–2023.
@@ -187,9 +187,9 @@ from [Kenneth French's data library](https://mba.tuck.dartmouth.edu/pages/facult
 | | Sharpe (T-bill) | vs S&P 500 proxy (bootstrap p) | Factor alpha vs S&P 500 proxy (t) | Momentum loading | CMA loading |
 |---|---|---|---|---|---|
 | Baseline | 0.625 | −0.008 (0.95) | +0.84% (0.37) | +0.21 | −0.27 |
-| Best variant by Sharpe and by IR (max weight 10%) | 0.735 | +0.101 (0.36) | +2.10% (1.23) | +0.20 | −0.16 |
+| Best variant by Sharpe and by IR (max weight 10%) | 0.735 | +0.101 (0.36) | +2.11% (1.23) | +0.20 | −0.16 |
 | ARIMA views corrected | 0.705 | +0.072 (0.61) | +2.61% (1.11) | +0.23 | −0.35 |
-| Phase 6 active, historical mean | 0.655 | +0.022 (0.71) | +0.31% (0.40) | +0.04 | −0.13 |
+| Phase 6 active, historical mean | 0.655 | +0.022 (0.71) | +0.32% (0.40) | +0.04 | −0.13 |
 | Cap-weight S&P 500 proxy | 0.634 | n/a | n/a | n/a | n/a |
 
 ![Factor tilts relative to the S&P 500 proxy](../images/phase8_factor_tilts.png)
@@ -248,7 +248,7 @@ This is a correction to the data layer, not a new trial: the trial count stays 4
 | PBO, all 47 pooled | 0.70 | 0.57 | -0.14 |
 | In-sample winner, out-of-sample IR (pooled) | 0.07 | 0.11 | +0.04 |
 
-The baseline itself barely moves (the share-class fix mostly removes duplicates from the benchmarks and from names it never picked). The benchmarks move more, so the baseline's gap to the S&P 500 proxy changes: its T-bill Sharpe ratio is now 0.625 against 0.634, and its excess return over the proxy is 1.7% a year (1.6% before). The best of the 47 variants by information ratio is now the max-weight-10% variant, not the corrected-views variant. Turnover of the cap-weighted benchmarks rises (S&P 500 proxy 8% to 10%, top 50 22% to 26%) because the more liquid share class can change from one quarter to the next. The multiple-testing figures move most: the deflated Sharpe ratio of the best variant rises to 0.71-0.90 and the PBO falls to 0.43, 0.63 and 0.57. The qualitative conclusions hold (no deflated Sharpe ratio reaches 0.95; no Sharpe difference is significant; the baseline's alpha against the factors is not significant), but the earlier figures should not be quoted.
+The baseline itself barely moves (the share-class fix mostly removes duplicates from the benchmarks and from names it never picked). The benchmarks move more, so the baseline's gap to the S&P 500 proxy changes: its T-bill Sharpe ratio is now 0.625 against 0.634, and its excess return over the proxy is 1.7% a year (1.6% before). The best of the 47 variants by information ratio is now the max-weight-10% variant, not the corrected-views variant. Turnover of the cap-weighted benchmarks rises (S&P 500 proxy 8% to 10%, top 50 22% to 26% a year). This is a known side effect of the one-listing rule: the kept class is the more liquid one over the previous 63 days, so it can change between rebalances and the portfolio then sells one class and buys the other. `results/a1_class_flips.csv` counts it: 4 flips in 56 rebalances, all Alphabet (GOOG and GOOGL). Flips account for about 2.2 points a year of the S&P 500 proxy's turnover and 4.0 points of the top 50's. This is an additive estimate (two times the issuer's weight at each flip, over the years in the backtest): the observed rises are 1.8 and 4.1 points, the proxy's smaller than its flip figure because other changes to the universe offset part of it. The rule was not changed. The multiple-testing figures move most: the deflated Sharpe ratio of the best variant rises to 0.71-0.90 and the PBO falls to 0.43, 0.63 and 0.57. The qualitative conclusions hold (no deflated Sharpe ratio reaches 0.95; no Sharpe difference is significant; the baseline's alpha against the factors is not significant), but the earlier figures should not be quoted.
 
 ---
 
@@ -272,5 +272,5 @@ Count of such stocks: 138 index members stopped trading within a quarter in 2010
 
 ## Limitations that matter for these results
 
-* **Stopped stocks keep their last price.** A holding whose price series ends stays at its last price, a 0% return. Across 2010-2023, 138 index members stopped trading within a quarter (definition above); the baseline held 1 of them (RAI, 2017). Many are acquisitions, often at a premium, and some are failures, so 0% is neither a floor nor a ceiling. The sensitivity table above shows that writing stopped holdings off completely (-100%) costs the cap-weighted S&P 500 proxy 1.1 percentage points of CAGR (144 stopped holdings) and the baseline 1.6 (one stopped holding, held at a large weight), and the cap-weighted top 50 0.1. The baseline's Sharpe ratio falls to 0.543 and the proxy's to 0.572, so the baseline stays behind the proxy in both cases.
+* **Stopped stocks keep their last price.** A holding whose price series ends stays at its last price, a 0% return. Across 2010-2023, 138 index members stopped trading within a quarter (definition above); the baseline held 1 of them (RAI, 2017). Many are acquisitions, often at a premium, and some are failures, so 0% is neither a floor nor a ceiling. The sensitivity table above shows that writing stopped holdings off completely (-100%) costs the cap-weighted S&P 500 proxy 1.2 percentage points of CAGR (144 stopped holdings) and the baseline 1.6 (one stopped holding, held at a large weight), and the cap-weighted top 50 0.1. The baseline's Sharpe ratio falls to 0.543 and the proxy's to 0.572, so the baseline stays behind the proxy in both cases.
 * **Price returns only**, no dividends; no sector data; linear transaction costs.

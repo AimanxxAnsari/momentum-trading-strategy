@@ -6,7 +6,7 @@ and Black–Litterman weights, taken from a first backtest to a full research pi
 risk modelling, benchmark-relative portfolio construction, factor attribution and multiple-testing corrections.
 
 ![Python 3.11](https://img.shields.io/badge/python-3.11-2a78d6)
-![Unit tests: 37](https://img.shields.io/badge/unit%20tests-49%20passing-1baf7a)
+![Unit tests: 50](https://img.shields.io/badge/unit%20tests-50%20passing-1baf7a)
 [![Research note (PDF)](https://img.shields.io/badge/research%20note-PDF-eb6834)](note/research-note.pdf)
 
 > **Research note:** [`note/research-note.pdf`](note/research-note.pdf), 4 pages: question, method, results and limitations.
@@ -55,7 +55,7 @@ and the variants that looked best in one period did not stay best in the next.
 
 ## Built to be checked
 
-* **A tested package.** All logic lives in [`mts/`](mts/), with 49 unit tests on synthetic data (Black–Litterman
+* **A tested package.** All logic lives in [`mts/`](mts/), with 50 unit tests on synthetic data (Black–Litterman
   identities, optimiser constraints, risk model, inference) that run without the proprietary data.
 * **Every number is traceable.** The tables behind the README, the docs and the research note are in
   [`results/`](results/); the note is generated from them by [`note/build_note.py`](note/build_note.py).
@@ -68,7 +68,7 @@ and the variants that looked best in one period did not stay best in the next.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest tests/          # 49 unit tests, no data needed
+python -m pytest tests/          # 50 unit tests, no data needed
 ```
 
 The backtests need Bloomberg price data that is not redistributable; the expected files and the full run order
