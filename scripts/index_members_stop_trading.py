@@ -66,3 +66,8 @@ if __name__ == "__main__":
         print(f"held by the published baseline when they stopped: {int(ev['held'].sum())} of {len(ev)}")
         print(f"  among those at least 5 days before quarter end: "
               f"{int(ev.loc[ev['days_before_quarter_end'] >= 5, 'held'].sum())} of {(ev['days_before_quarter_end'] >= 5).sum()}")
+        far = ev["days_before_quarter_end"] >= 5
+        pd.DataFrame({"metric": ["members stopping within a quarter", "of which 5 or more trading days before quarter end",
+                                 "held by the published baseline when they stopped"],
+                      "value": [len(ev), int(far.sum()), int(ev["held"].sum())]}
+                     ).to_csv(C.RESULTS_DIR / "a3_stopped_members.csv", index=False)
