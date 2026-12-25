@@ -103,7 +103,7 @@ The notebook also went from 18MB to under 1MB: it now has 5 summary charts inste
 
 | # | Task | Outcome |
 |---|------|---------|
-| 8.1 | Fama-French data and the real risk-free rate | Daily five factors and momentum, monthly T-bill (CRSP vintage 202609), with a manifest of URLs and checksums. T-bill averaged 0.84% a year; the baseline's Sharpe ratio is 0.625 vs 0.634 for the S&P 500 proxy. With the T-bill also inside the views (a correction check, not a trial): 0.626 |
+| 8.1 | Fama-French data and the real risk-free rate | Daily five factors and momentum, monthly T-bill (CRSP vintage 202609), with a manifest of URLs and checksums. T-bill averaged 0.84% a year; the baseline's Sharpe ratio is 0.625 vs 0.634 for the S&P 500 proxy. With the T-bill also inside the views (a correction check, not a trial): 0.625 |
 | 8.2 | Every variant in one place | `mts.strategies` rebuilds all 47 variants from Phases 1–7 and reproduces their reported results |
 | 8.3 | Factor attribution | Relative to the S&P 500 proxy: momentum-and-growth tilts for the baseline, mega-cap tilts for the optimised portfolios; factor alpha t-statistics from −1.76 to +1.23 |
 | 8.4 | Sharpe-ratio tests | Block bootstrap: no difference significant (lowest p-value 0.36) |
@@ -143,13 +143,13 @@ This is a correction to the data layer, not a new trial: the trial count stays 4
 | PBO, all 47 pooled | 0.70 | 0.57 | -0.14 |
 | In-sample winner, out-of-sample IR (pooled) | 0.07 | 0.11 | +0.04 |
 
-The baseline itself barely moves (the share-class fix mostly removes duplicates from the benchmarks and from names it never picked). The benchmarks move more, so the baseline's gap to the S&P 500 proxy changes: its T-bill Sharpe ratio is now 0.625 against 0.634, and its excess return over the proxy is 1.7% a year (1.6% before). The best of the 47 variants by information ratio is now the max-weight-10% variant, not the corrected-views variant. Turnover of the cap-weighted benchmarks rises (S&P 500 proxy 8% to 10%, top 50 22% to 26%) because the more liquid share class can change from one quarter to the next. The multiple-testing figures move most: the deflated Sharpe ratio of the best variant rises to 0.71-0.90 and the PBO falls to 0.43, 0.63 and 0.57. The qualitative conclusions hold (no deflated Sharpe ratio reaches 0.95; no Sharpe difference is significant; the baseline's alpha against the factors is not significant), but the earlier figures should not be quoted.
+The baseline itself barely moves (the share-class fix mostly removes duplicates from the benchmarks and from names it never picked). The benchmarks move more, so the baseline's gap to the S&P 500 proxy changes: its T-bill Sharpe ratio is now 0.625 against 0.634, and its excess return over the proxy is 1.7% a year (1.6% before). The best of the 47 variants by information ratio is now the max-weight-10% variant, not the corrected-views variant. Turnover of the cap-weighted benchmarks rises (S&P 500 proxy 8% to 10%, top 50 22% to 26% a year). This is a known side effect of the one-listing rule: the kept class is the more liquid one over the previous 63 days, so it can change between rebalances and the portfolio then sells one class and buys the other. `results/a1_class_flips.csv` counts it: 4 flips in 56 rebalances, all Alphabet (GOOG and GOOGL), adding 2.2 points a year to the S&P 500 proxy's turnover and 4.0 points to the top 50's. The rule was not changed. The multiple-testing figures move most: the deflated Sharpe ratio of the best variant rises to 0.71-0.90 and the PBO falls to 0.43, 0.63 and 0.57. The qualitative conclusions hold (no deflated Sharpe ratio reaches 0.95; no Sharpe difference is significant; the baseline's alpha against the factors is not significant), but the earlier figures should not be quoted.
 
 ### Sensitivity: stocks that stop trading
 
 This is a sensitivity test, not a trial. The backtest keeps a stock that stops trading at its last price, a 0% return. Many such stocks are acquisitions, often at a premium, and some are failures, so the true return is unknown. `scripts/a3_delisting_sensitivity.py` reruns the baseline and two benchmarks, 2010-2023, with the holding marked at -30% and at -100% on the day after its last price (option `stopped_return` of `backtest.simulate`, off by default). Results are in `results/a3_delisting_sensitivity.csv`.
 
-| Portfolio | Stopped holding marked at | CAGR | Sharpe (T-bill) | Stopped stocks held |
+| Portfolio | Stopped holding marked at | CAGR | Sharpe (T-bill) | Holdings whose stop falls in a holding window |
 |---|---|---|---|---|
 | Baseline | 0% (current default) | 12.2% | 0.625 | 1 |
 | Baseline | -30% | 11.8% | 0.604 | 1 |
@@ -161,4 +161,4 @@ This is a sensitivity test, not a trial. The backtest keeps a stock that stops t
 | Cap-weight top 50 | -30% | 11.3% | 0.646 | 1 |
 | Cap-weight top 50 | -100% | 11.2% | 0.644 | 1 |
 
-Count of such stocks: 138 index members stopped trading within a quarter in 2010-2023 (`scripts/index_members_stop_trading.py`): index members at a snapshot date that had a price at the snapshot and whose last price in the data is before the last trading day of that quarter. The published baseline held 1 of them (RAI, 2017).
+Count of such stocks: 138 index members stopped trading within a quarter in 2010-2023 (`scripts/index_members_stop_trading.py`): index members at a snapshot date that had a price at the snapshot and whose last price in the data is before the last trading day of that quarter. The baseline, rerun on the corrected universe, held 1 of them (RAI, 2017). The last column of the table counts holdings whose stop falls inside a holding window (formation date to the next one), so for the S&P 500 proxy (144) it need not equal the 138 above: the windows run from the quarter-end formation date, not the snapshot date, and a stock can be counted once per portfolio holding period it is held.

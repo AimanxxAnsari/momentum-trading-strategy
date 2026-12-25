@@ -13,9 +13,9 @@ Every result of the project, phase by phase, with all charts. 2010–2023 unless
 | **Strategy** | **12.2%** | 20.5% | **0.52** | −33.2% | 456% | 0.64 | 13.2% |
 | Equal-weight top 50 | 10.0% | 16.8% | 0.48 | −30.8% | 69% | −1.38 | 21.2% |
 | Cap-weight top 50 | 11.3% | 17.7% | 0.53 | −29.8% | 26% | 0.41 | 35.2% |
-| Cap-weight S&P 500 (index proxy) | 10.9% | 17.5% | 0.51 | −33.6% | 10% | — | 24.6% |
+| Cap-weight S&P 500 (index proxy) | 10.9% | 17.5% | 0.51 | −33.6% | 10% | n/a | 24.6% |
 
-The S&P 500 proxy tracks the real index closely: 24.6% after costs in 2023 against 24.2% for the real index, and 10.9% vs about 10.9% a year over 2010–2023.
+The S&P 500 proxy is a cap-weighted portfolio of the point-in-time index members that pays the same costs as the strategy.
 
 ### Year by year
 
@@ -81,7 +81,7 @@ Monthly, 2003–2023, point-in-time S&P 500 (about 500 stocks) and its 50 larges
 * **The historical-mean signal is the 2017–2023 growth rally.** It is the only significant signal in the top 50
   (3-month IC 0.054, t 2.5), but its IC is 0.001 in 2003–2009, 0.034 in 2010–2016 and 0.130 in 2017–2023, and
   it falls to t 1.18 once momentum, size, volatility, value and reversal are controlled for (Fama-MacBeth). It
-  is correlated −0.35 with book-to-price: it picks growth stocks.
+  is correlated −0.34 with book−to−price (mean monthly rank correlation): it picks growth stocks.
 
 ![Quintile spreads](../images/phase5_quintile_spreads.png)
 
@@ -121,7 +121,7 @@ and $\kappa = 1$ (trades charged at their real cost).
 | Active: composite | 0.53 | 43% | +0.3% | 1.4% | 0.21 (0.78) | −30.1% |
 | Phase 5 max-Sharpe: historical mean | 0.54 | 145% | +2.7% | 9.5% | 0.29 (1.08) | −50.3% |
 | Phase 5 max-Sharpe: momentum 12-1 | 0.41 | 340% | −1.1% | 7.5% | −0.15 (−0.56) | −32.2% |
-| Cap-weight top 50 | 0.53 | 26% | — | — | — | −29.8% |
+| Cap-weight top 50 | 0.53 | 26% | n/a | n/a | n/a | −29.8% |
 
 ![Value relative to the cap-weighted top 50](../images/phase6_relative_value.png)
 
@@ -190,13 +190,13 @@ from [Kenneth French's data library](https://mba.tuck.dartmouth.edu/pages/facult
 | Best variant by Sharpe and by IR (max weight 10%) | 0.735 | +0.101 (0.36) | +2.10% (1.23) | +0.20 | −0.16 |
 | ARIMA views corrected | 0.705 | +0.072 (0.61) | +2.61% (1.11) | +0.23 | −0.35 |
 | Phase 6 active, historical mean | 0.655 | +0.022 (0.71) | +0.31% (0.40) | +0.04 | −0.13 |
-| Cap-weight S&P 500 proxy | 0.634 | — | — | — | — |
+| Cap-weight S&P 500 proxy | 0.634 | n/a | n/a | n/a | n/a |
 
 ![Factor tilts relative to the S&P 500 proxy](../images/phase8_factor_tilts.png)
 
 * **Real risk-free rate.** The T-bill averaged 0.84% a year, not 3%. Every Sharpe ratio rises by 0.10–0.13,
   and the baseline now trails the S&P 500 proxy (0.625 vs 0.634). Using the T-bill inside the baseline's
-  Black-Litterman views too barely changes it (Sharpe 0.626).
+  Black-Litterman views too barely changes it (Sharpe 0.625).
 * **Attribution.** Relative to the S&P 500 proxy, the baseline is long momentum (+0.21, t 10.0) and tilted
   against conservative-investment and value stocks (CMA −0.27, HML −0.12): what is left is +0.84% a year
   (t 0.37). The Phase 6 portfolio has the cap-weighted top 50's mega-cap tilts. Across all 47 variants, factor
@@ -256,7 +256,7 @@ The baseline itself barely moves (the share-class fix mostly removes duplicates 
 
 This is a sensitivity test, not a trial. The backtest keeps a stock that stops trading at its last price, a 0% return. Many such stocks are acquisitions, often at a premium, and some are failures, so the true return is unknown. `scripts/a3_delisting_sensitivity.py` reruns the baseline and two benchmarks, 2010-2023, with the holding marked at -30% and at -100% on the day after its last price (option `stopped_return` of `backtest.simulate`, off by default). Results are in `results/a3_delisting_sensitivity.csv`.
 
-| Portfolio | Stopped holding marked at | CAGR | Sharpe (T-bill) | Stopped stocks held |
+| Portfolio | Stopped holding marked at | CAGR | Sharpe (T-bill) | Holdings whose stop falls in a holding window |
 |---|---|---|---|---|
 | Baseline | 0% (current default) | 12.2% | 0.625 | 1 |
 | Baseline | -30% | 11.8% | 0.604 | 1 |
@@ -268,9 +268,9 @@ This is a sensitivity test, not a trial. The backtest keeps a stock that stops t
 | Cap-weight top 50 | -30% | 11.3% | 0.646 | 1 |
 | Cap-weight top 50 | -100% | 11.2% | 0.644 | 1 |
 
-Count of such stocks: 138 index members stopped trading within a quarter in 2010-2023 (`scripts/index_members_stop_trading.py`): index members at a snapshot date that had a price at the snapshot and whose last price in the data is before the last trading day of that quarter. The published baseline held 1 of them (RAI, 2017).
+Count of such stocks: 138 index members stopped trading within a quarter in 2010-2023 (`scripts/index_members_stop_trading.py`): index members at a snapshot date that had a price at the snapshot and whose last price in the data is before the last trading day of that quarter. The baseline, rerun on the corrected universe, held 1 of them (RAI, 2017). The last column of the table counts holdings whose stop falls inside a holding window (formation date to the next one), so for the S&P 500 proxy (144) it need not equal the 138 above: the windows run from the quarter-end formation date, not the snapshot date, and a stock can be counted once per portfolio holding period it is held.
 
 ## Limitations that matter for these results
 
-* **Stopped stocks keep their last price.** A holding whose price series ends stays at its last price, a 0% return. Across 2010-2023, 138 index members stopped trading within a quarter (definition above); the published baseline held 1 of them. Many are acquisitions, often at a premium, and some are failures, so 0% is neither a floor nor a ceiling. The sensitivity table above shows that writing stopped holdings off completely (-100%) costs the cap-weighted S&P 500 proxy 1.1 percentage points of CAGR (144 stopped holdings) and the baseline 1.6 (one stopped holding, held at a large weight), and the cap-weighted top 50 0.1. The baseline's Sharpe ratio falls to 0.543 and the proxy's to 0.572, so the baseline stays behind the proxy in both cases.
+* **Stopped stocks keep their last price.** A holding whose price series ends stays at its last price, a 0% return. Across 2010-2023, 138 index members stopped trading within a quarter (definition above); the baseline held 1 of them (RAI, 2017). Many are acquisitions, often at a premium, and some are failures, so 0% is neither a floor nor a ceiling. The sensitivity table above shows that writing stopped holdings off completely (-100%) costs the cap-weighted S&P 500 proxy 1.1 percentage points of CAGR (144 stopped holdings) and the baseline 1.6 (one stopped holding, held at a large weight), and the cap-weighted top 50 0.1. The baseline's Sharpe ratio falls to 0.543 and the proxy's to 0.572, so the baseline stays behind the proxy in both cases.
 * **Price returns only**, no dividends; no sector data; linear transaction costs.

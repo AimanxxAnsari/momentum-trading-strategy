@@ -66,6 +66,7 @@ grp = csv("phase8_overfitting_by_group", index_col=0)
 diag = csv("a1_baseline_diagnostics", index_col=0)["value"]
 sens = csv("a3_delisting_sensitivity")
 stopped = csv("a3_stopped_members", index_col=0)["value"]
+recheck = csv("a1_recheck", index_col=0)["value"]
 
 from mts import factors  # noqa: E402
 rf_avg = factors.load().loc["2010-01-04":"2023-12-29", "RF"].mean() * 252
@@ -194,7 +195,7 @@ sub-periods, quintile portfolios and Fama--MacBeth regressions.
 the top-minus-bottom quintile earned <<q_mom>> a year (t = <<q_mom_t>>). No signal is significant in the full index.
 \item \textbf{The historical-mean signal is the growth rally.} It is the only significant signal in the top 50 (3-month
 IC <<ic_hm>>, t = <<ic_hm_t>>), but its IC is <<hm_1>>, <<hm_2>> and <<hm_3>> in 2003--09, 2010--16 and 2017--23; with the other
-signals as controls its Fama--MacBeth t-statistic is <<fm_hm_t>>. It is correlated $-0.35$ with book-to-price.
+signals as controls its Fama--MacBeth t-statistic is <<fm_hm_t>>. It is correlated <<corr_hm>> with book-to-price.
 \end{itemize}
 
 \begin{figure}[H]\centering\includegraphics[width=0.72\textwidth]{phase5_ic.png}
@@ -347,9 +348,9 @@ def build():
         "pbo1": num(grp.iloc[0]["PBO"]), "pbo2": num(grp.iloc[1]["PBO"]), "pbo3": num(grp.iloc[2]["PBO"]),
         "oos3": num(grp.iloc[2]["in-sample winner: IR out of sample"]),
         "oos1": num(grp.iloc[0]["in-sample winner: IR out of sample"]), "oos2": num(grp.iloc[1]["in-sample winner: IR out of sample"]),
-        "n_tests": str(N_TESTS), "arima000": pct(diag["ARIMA order (0,0,0), share"], 0), "names_held": f"{diag['Names held, median']:.0f}",
+        "n_tests": str(N_TESTS), "corr_hm": num(recheck["Correlation, historical mean vs book-to-price (mean monthly Spearman)"], 2), "arima000": pct(diag["ARIMA order (0,0,0), share"], 0), "names_held": f"{diag['Names held, median']:.0f}",
         "cap3": pct(diag["Rebalances with 3 or more names at the 20% cap, share"], 0),
-        "n_stopped": str(int(stopped["members stopping within a quarter"])), "n_held": str(int(stopped["held by the published baseline when they stopped"])),
+        "n_stopped": str(int(stopped["members stopping within a quarter"])), "n_held": str(int(stopped["held by the baseline when they stopped"])),
         "d_b0": pct(cagr("Baseline", "0%")), "d_b1": pct(cagr("Baseline", "-100%")),
         "d_s0": pct(cagr("Cap-weight S&P 500", "0%")), "d_s1": pct(cagr("Cap-weight S&P 500", "-100%")),
         "table_baseline": table_baseline(), "table_construction": table_construction(), "table_inference": table_inference(),
