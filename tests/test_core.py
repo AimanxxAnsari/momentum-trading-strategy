@@ -408,3 +408,40 @@ def test_mark_stopped_marks_the_day_after_the_last_price_only_for_stocks_that_st
     assert marked["LIVE"].equals(window["LIVE"])
     wiped, _ = bt.mark_stopped(window, last, -1.0)
     assert wiped["DEAD"].iloc[3] == 0.0
+
+
+# -- factor data is verified against the manifest, never silently overwritten ----------------
+
+def _fake_zip(vintage: str) -> bytes:
+    import io
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("fake.csv", f"This file was created using the {vintage} CRSP database.\n,Mkt-RF\n20200102,0.1\n")
+    return buf.getvalue()
+
+
+def test_factor_download_fails_loudly_on_a_hash_mismatch_and_writes_the_manifest_only_on_request(tmp_path):
+    import json
+    from mts import factors
+    old, new = _fake_zip("202609"), _fake_zip("202610")
+    manifest_path = tmp_path / "manifest.json"
+    kw = dict(factor_dir=tmp_path, manifest_path=manifest_path)
+    # first fetch with --update-manifest records the hashes
+    factors.download(update_manifest=True, fetch=lambda name: old, **kw)
+    recorded = json.loads(manifest_path.read_text())
+    assert {e["crsp_vintage"] for e in recorded.values()} == {"202609"}
+    before = manifest_path.read_text()
+    # the same bytes again: fine, and the manifest is untouched
+    factors.download(force=True, fetch=lambda name: old, **kw)
+    assert manifest_path.read_text() == before
+    # a newer vintage: specific error naming both hashes and the vintage, files and manifest unchanged
+    with pytest.raises(factors.FactorDataMismatchError) as err:
+        factors.download(force=True, fetch=lambda name: new, **kw)
+    msg = str(err.value)
+    assert recorded["five_factors"]["sha256"] in msg and "202609" in msg and "202610" in msg
+    assert manifest_path.read_text() == before
+    assert (tmp_path / factors.FILES["five_factors"]).read_bytes() == old
+    # accepting it must be explicit
+    factors.download(force=True, update_manifest=True, fetch=lambda name: new, **kw)
+    assert json.loads(manifest_path.read_text())["five_factors"]["crsp_vintage"] == "202610"
