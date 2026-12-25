@@ -1,4 +1,4 @@
-portfolio,stopped holding marked at,CAGR,"Sharpe, T-bill",stopped stocks held
+portfolio,stopped holding marked at,CAGR,"Sharpe, T-bill",holdings whose stop falls in a holding window
 Baseline,0% (current default),0.12217921947280952,0.6251771197107134,1
 Cap-weight S&P 500,0% (current default),0.10919322305907775,0.6335241967156987,144
 Cap-weight top 50,0% (current default),0.11297752634784786,0.6471296731260334,1
