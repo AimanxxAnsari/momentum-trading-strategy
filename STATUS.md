@@ -18,9 +18,11 @@
 
 ## Next
 
-1. Second review (running), then fix or list its findings.
-2. Push the branch, open a GitHub issue for the share-class bug and a PR that closes it (approved).
-3. Propose a version tag after the PR is reviewed; do not tag without approval.
+Two independent reviews passed; every finding was fixed. The branch is pushed, issue #1 describes
+the share-class bug and PR #2 closes it. CI is green on Python 3.11.
+
+1. Owner reviews and merges PR #2.
+2. Proposed tag after merge: `v1.1.0` ("corrected and frozen"). Not tagged without approval.
 
 ## Resume
 
