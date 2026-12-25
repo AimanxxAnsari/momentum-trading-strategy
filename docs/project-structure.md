@@ -15,7 +15,7 @@
 | `scripts/` | One-off analyses behind the share-class correction (A1) and the stopped-stock sensitivity test (A3); run with `PYTHONPATH=. python scripts/<name>.py` |
 | `tests/` | Unit tests on synthetic data (Black-Litterman identities, Grinold alpha, point-in-time IC, risk model, optimiser constraints); no Bloomberg data needed |
 | `results/` | Tables behind every Phase 5–8 number in the README, the docs and the research note, as CSV |
-| `note/` | The research note (`research-note.pdf`), its LaTeX source, and `build_note.py`, which fills every number in it from `results/` and compiles it with `pdflatex` |
+| `note/` | The research note (`research-note.pdf`), its LaTeX source, and `build_note.py`, which fills every number in it from `results/` (plus the average T-bill rate, read from the pinned factor files) and compiles it with `pdflatex` |
 | `factors/` | Fama-French factor files (downloaded, not committed) and `manifest.json` with their URLs, checksums and CRSP vintage |
 | `images/` | Charts exported by the notebooks and used in the README and docs |
 | `requirements.txt` | Package versions the notebook was verified with |
@@ -43,7 +43,7 @@ jupyter notebook main.ipynb                   # baseline; builds the ARIMA cache
 python -m mts.factors                         # Fama-French factors and T-bill rate for Phase 8
 jupyter nbconvert --to notebook --execute --inplace signal-research.ipynb portfolio-construction.ipynb \
     momentum-variants-and-risk.ipynb attribution-and-inference.ipynb
-python note/build_note.py                     # rebuild the research note from results/ (needs pdflatex)
+python note/build_note.py                     # rebuild the research note (needs pdflatex and the pinned factor files)
 ```
 
 `signal-research.ipynb` first checks that the `mts` package reproduces the baseline exactly (Sharpe 0.52,
