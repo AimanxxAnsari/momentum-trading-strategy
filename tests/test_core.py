@@ -393,3 +393,18 @@ def test_tbill_annual_uses_the_next_month_known_on_the_date(tmp_path, monkeypatc
     monkeypatch.setattr(factors, "FACTOR_DIR", tmp_path)
     # On 31 January the bill for February (0.20% a month) is known; January's is not used
     assert factors.tbill_annual("2020-01-31") == pytest.approx(1.002 ** 12 - 1)
+
+
+# -- stopped-stock sensitivity option ------------------------------------------------------
+
+def test_mark_stopped_marks_the_day_after_the_last_price_only_for_stocks_that_stop():
+    from mts import backtest as bt
+    idx = pd.bdate_range("2020-01-01", periods=6)
+    window = pd.DataFrame({"DEAD": [10, 10, 10, np.nan, np.nan, np.nan], "LIVE": 5.0}, index=idx)
+    last = pd.Series({"DEAD": idx[2], "LIVE": idx[-1]})
+    marked, hit = bt.mark_stopped(window, last, -0.3)
+    assert hit == ["DEAD"]
+    assert marked["DEAD"].ffill().iloc[3:].tolist() == pytest.approx([7.0, 7.0, 7.0])
+    assert marked["LIVE"].equals(window["LIVE"])
+    wiped, _ = bt.mark_stopped(window, last, -1.0)
+    assert wiped["DEAD"].iloc[3] == 0.0
