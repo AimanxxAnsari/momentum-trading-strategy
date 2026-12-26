@@ -1,6 +1,7 @@
 """Fama-French factors and the risk-free rate (Phase 8), from Kenneth French's data library.
 
-    python -m mts.factors          # download (or check) the files; writes factors/manifest.json
+    python -m mts.factors          # download (or check) the files against factors/manifest.json
+    python -m mts.factors --update-manifest   # accept a newer vintage and rewrite the manifest
     from mts import factors
     factors.load()                 # daily Mkt-RF, SMB, HML, RMW, CMA, Mom, RF as decimals
 
@@ -41,24 +42,58 @@ def _vintage(text: str) -> str:
     return first.split("using the ")[-1].split(" CRSP")[0] if "CRSP" in first else ""
 
 
-def download(force: bool = False) -> dict:
-    """Download any missing file (or all, with force) and rewrite the manifest."""
-    FACTOR_DIR.mkdir(exist_ok=True)
-    manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
+class FactorDataMismatchError(ValueError):
+    """A factor file does not match the SHA-256 recorded in factors/manifest.json."""
+
+
+def _fetch(name: str) -> bytes:
+    req = urllib.request.Request(BASE_URL + name, headers={"User-Agent": "research-script"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return r.read()
+
+
+def _describe(key: str, name: str, data: bytes) -> dict:
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        inner = z.namelist()[0]
+        text = z.read(inner).decode("latin-1")
+    return {"url": BASE_URL + name, "file": name, "csv_in_zip": inner, "size_bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(), "crsp_vintage": _vintage(text)}
+
+
+def download(force: bool = False, update_manifest: bool = False, fetch=_fetch,
+             factor_dir=None, manifest_path=None) -> dict:
+    """Make sure the factor files are present and match factors/manifest.json.
+
+    A file that is missing (or all of them, with force) is downloaded with `fetch(name) -> bytes`. When the
+    manifest holds a SHA-256 for a file, the bytes must match it or FactorDataMismatchError is raised naming
+    the expected and actual hash and CRSP vintage, and nothing is written. Ken French revises these files every
+    month, so a newer vintage will not match: pass update_manifest=True (`--update-manifest`) knowingly to accept
+    it. The manifest is rewritten only then. Returns the manifest entries for the files as found."""
+    factor_dir = factor_dir or FACTOR_DIR
+    manifest_path = manifest_path or MANIFEST
+    factor_dir.mkdir(exist_ok=True)
+    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    found = {}
     for key, name in FILES.items():
-        path = FACTOR_DIR / name
-        if force or not path.exists():
-            req = urllib.request.Request(BASE_URL + name, headers={"User-Agent": "research-script"})
-            with urllib.request.urlopen(req, timeout=120) as r:
-                path.write_bytes(r.read())
-            manifest[key] = {"downloaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-        with zipfile.ZipFile(path) as z:
-            inner = z.namelist()[0]
-            text = z.read(inner).decode("latin-1")
-        manifest[key] = {**manifest.get(key, {}), "url": BASE_URL + name, "file": name, "csv_in_zip": inner,
-                         "size_bytes": path.stat().st_size, "sha256": _sha256(path), "crsp_vintage": _vintage(text)}
-    MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n")
-    return manifest
+        path = factor_dir / name
+        fresh = force or not path.exists()
+        data = fetch(name) if fresh else path.read_bytes()
+        entry = _describe(key, name, data)
+        expected = manifest.get(key, {}).get("sha256")
+        if expected and expected != entry["sha256"] and not update_manifest:
+            raise FactorDataMismatchError(
+                f"{name}: expected sha256 {expected} (CRSP vintage {manifest[key].get('crsp_vintage')}), "
+                f"got {entry['sha256']} (CRSP vintage {entry['crsp_vintage']}). The file differs from the one the "
+                "Phase 8 results were built on; rerun with --update-manifest only if a newer vintage is intended.")
+        if fresh:
+            path.write_bytes(data)
+            entry["downloaded_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        else:
+            entry["downloaded_at"] = manifest.get(key, {}).get("downloaded_at")
+        found[key] = {k: v for k, v in entry.items() if v is not None}
+    if update_manifest:
+        manifest_path.write_text(json.dumps(found, indent=2) + "\n")
+    return found
 
 
 def _parse(path) -> pd.DataFrame:
@@ -111,4 +146,9 @@ def load() -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    print(json.dumps(download(), indent=2))
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--force", action="store_true", help="download every file again")
+    ap.add_argument("--update-manifest", action="store_true", help="accept files that differ and rewrite the manifest")
+    args = ap.parse_args()
+    print(json.dumps(download(force=args.force, update_manifest=args.update_manifest), indent=2))

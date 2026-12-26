@@ -12,10 +12,32 @@ from . import config as C
 from . import data
 
 
-def simulate(weight_fn, dates, end, cost_bps: float = C.COST_BPS, band: float = 0.0, adjust: float = 1.0):
+def mark_stopped(window: pd.DataFrame, last_valid: pd.Series, stopped_return: float):
+    """Sensitivity option: a holding whose price series ends inside `window` (a stock that stops trading
+    for good) is marked at (1 + stopped_return) x its last price on the next trading day. Returns the
+    window with those marks added, and the tickers affected. Without this the stock keeps its last price,
+    a 0% return."""
+    window = window.copy()
+    hit = []
+    for t in window.columns:
+        last = last_valid.get(t)
+        if pd.notna(last) and window.index[0] <= last < window.index[-1]:
+            nxt = window.index[window.index.get_loc(last) + 1]
+            window.loc[nxt, t] = window.at[last, t] * (1 + stopped_return)
+            hit.append(t)
+    return window, hit
+
+
+def simulate(weight_fn, dates, end, cost_bps: float = C.COST_BPS, band: float = 0.0, adjust: float = 1.0,
+             stopped_return: float | None = None):
     """band: skip trades smaller than this weight change. adjust: move only this fraction toward the target.
+    stopped_return: None (default) leaves a stock that stops trading at its last price; a number such as
+    -1.0 or -0.3 marks it at that return on the day after its last price (a sensitivity test, see
+    scripts/a3_delisting_sensitivity.py). The curve's attrs["stopped_held"] then counts the holdings hit.
     The weight function may read `simulate.current` (the drifted weights before trading)."""
     P = data.prices()
+    last_valid = P.apply(lambda s: s.last_valid_index()) if stopped_return is not None else None
+    stopped_held = 0
     ends = dates[1:] + [P.loc[:end].index[-1]]
     level, held, pieces, traded, log = 1.0, None, [], [], {}
     for f, f_next in zip(dates, ends):
@@ -35,7 +57,11 @@ def simulate(weight_fn, dates, end, cost_bps: float = C.COST_BPS, band: float = 
         level *= 1 - cost_bps / 1e4 * turnover
         if held is not None:
             traded.append(turnover)
-        p = P.loc[f:f_next, target.index].ffill()
+        p = P.loc[f:f_next, target.index]
+        if stopped_return is not None:
+            p, hit = mark_stopped(p, last_valid, stopped_return)
+            stopped_held += len(hit)
+        p = p.ffill()
         values = (p / p.iloc[0]).mul(target * level, axis=1)
         curve = values.sum(axis=1)
         pieces.append(curve if not pieces else curve.iloc[1:])
@@ -44,6 +70,8 @@ def simulate(weight_fn, dates, end, cost_bps: float = C.COST_BPS, band: float = 
     curve = pd.concat(pieces)
     years = (curve.index[-1] - curve.index[0]).days / 365.25
     curve.attrs["turnover"] = sum(traded) / years
+    if stopped_return is not None:
+        curve.attrs["stopped_held"] = stopped_held
     return curve, pd.DataFrame(log).fillna(0)
 
 

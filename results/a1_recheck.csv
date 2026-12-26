@@ -1,0 +1,12 @@
+metric,value
+"Rank IC, ARIMA view",0.0668157262905162
+"Rank IC t-statistic, ARIMA view",2.385336849088265
+"Rank IC, historical mean",0.07770922654776195
+"Rank IC t-statistic, historical mean",2.493983853712835
+"Rank IC, 12-1 momentum",0.013683330475047165
+"Rank IC t-statistic, 12-1 momentum",0.47776648265822674
+Quarters,56.0
+"Baseline Sharpe, trade on the formation close",0.5199148641519542
+"Baseline Sharpe, trade one day later",0.5158557844142181
+"Correlation, historical mean vs book-to-price (mean monthly Spearman)",-0.34116601156533394
+"Correlation, historical mean vs book-to-price (pooled Pearson)",-0.36377178753280787

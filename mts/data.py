@@ -4,7 +4,7 @@ The cleaned tables are loaded once, lazily, and cached in cache/clean_data.pkl:
 
     from mts import data
     data.prices()            # date x ticker closing prices (split-adjusted, price returns only)
-    data.universe(date)      # 50 largest index members on `date`, market caps, largest first
+    data.universe(date)      # 50 largest index issuers on `date`, market caps, largest first (one listing per issuer)
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 
 from . import config as C
+from . import issuers
 
 
 def parse_snapshot_date(filename: str) -> pd.Timestamp:
@@ -121,8 +122,18 @@ def universe(date, size: int = C.UNIVERSE_SIZE) -> pd.Series:
     members = sorted(t for t in constituents(date) if t in P.columns)   # sorted: sets have no fixed order
     caps = M.loc[:date, members].iloc[-5:].ffill().iloc[-1]
     caps = caps[P.loc[date, members].notna()].dropna()
-    # Stable sort, so equal caps (e.g. GOOG and GOOGL) keep alphabetical order on every run
+    # CUR_MKT_CAP is the whole company's cap on every share class: keep one listing per issuer,
+    # so a dual-class company takes one slot and its cap is counted once
+    caps = caps[issuers.one_listing_per_issuer(caps.index, date, dollar_volume())]
+    # Stable sort, so equal caps keep alphabetical order on every run
     return caps.sort_values(ascending=False, kind="mergesort").head(size)
+
+
+@lru_cache(maxsize=1)
+def dollar_volume() -> pd.DataFrame:
+    """PX_LAST x PX_VOLUME, date x ticker, used to pick the more liquid share class of one issuer."""
+    d = load()
+    return d["prices"] * d["volume"]
 
 
 def period_ends(start, end, freq: str = "Q") -> list:

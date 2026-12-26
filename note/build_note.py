@@ -63,6 +63,10 @@ att_all = csv("phase8_attribution_all_trials", index_col=0)
 boot = csv("phase8_sharpe_difference_bootstrap", index_col=0)
 dsr = csv("phase8_deflated_sharpe", index_col=[0, 1])
 grp = csv("phase8_overfitting_by_group", index_col=0)
+diag = csv("a1_baseline_diagnostics", index_col=0)["value"]
+sens = csv("a3_delisting_sensitivity")
+stopped = csv("a3_stopped_members", index_col=0)["value"]
+recheck = csv("a1_recheck", index_col=0)["value"]
 
 from mts import factors  # noqa: E402
 rf_avg = factors.load().loc["2010-01-04":"2023-12-29", "RF"].mean() * 252
@@ -101,8 +105,8 @@ def table_construction():
 
 
 def table_inference():
-    rows = [("Baseline", "Baseline"), ("Best by Sharpe: max weight 10\\%", "Baseline, max weight 10%"),
-            ("Best by IR: ARIMA views corrected", "Baseline, ARIMA views corrected to mean"),
+    rows = [("Baseline", "Baseline"), ("Best by Sharpe and by IR: max weight 10\\%", "Baseline, max weight 10%"),
+            ("ARIMA views corrected", "Baseline, ARIMA views corrected to mean"),
             ("Benchmark-relative, historical mean", "Active: historical mean")]
     out = []
     for label, k in rows:
@@ -146,7 +150,7 @@ short of the usual 0.95.
 
 \section{Data and design}
 \textbf{Data.} Daily Bloomberg prices, market capitalisations and book values for every company that was in the
-S\&P 500 at any point in 2000--2023, and 168 quarterly constituent snapshots. The universe on each date is the 50
+S\&P 500 at any point in 2000--2023, and 168 dated constituent files covering 97 quarters. The universe on each date is the 50
 largest members of the most recent snapshot, so there is no survivorship bias. Three properties of the data shape
 the analysis: prices are split-adjusted but there are no dividends (all returns are price returns); the earnings
 field is empty, so value is measured by book-to-price only; and book value is stamped at the fiscal period end,
@@ -157,7 +161,7 @@ Phases~1--7.
 \textbf{Design.} Every decision uses only data available on the rebalance date (the last trading day of each
 quarter); holdings drift between rebalances; every portfolio, benchmarks included, pays 10\,bps per unit traded.
 The analysis was built up in eight phases, each reported in its own notebook; the code is a tested Python package
-(37 unit tests on synthetic data). All 47 variants of the strategy that were run are kept and corrected for in
+(<<n_tests>> unit tests on synthetic data). All 47 variants of the strategy that were run are kept and corrected for in
 Section~\ref{sec:inference}.
 
 \section{The baseline strategy}
@@ -174,12 +178,12 @@ with a Ledoit--Wolf covariance. The optimiser maximises the posterior Sharpe rat
 \end{table}
 \vspace{-0.3cm}
 The strategy's information ratio against the S\&P 500 proxy is <<b_ir>> (t = <<b_t>>). Adding the layers one at a time
-shows that momentum selection, the optimiser and the ARIMA views each move the Sharpe ratio by 0.03 or less, while
-turnover rises about sevenfold. Two diagnostics explain why: 63\% of the fitted ARIMA models are (0,0,0), so the
+shows that momentum selection, the optimiser and the ARIMA views each move the Sharpe ratio by 0.04 or less, while
+turnover rises about sevenfold. Two diagnostics explain why: <<arima000>> of the fitted ARIMA models are (0,0,0), so the
 ``forecasts'' are mostly each stock's historical mean return; and the optimiser concentrates the portfolio into a
-median of 7 names at the 20\% cap.
+median of <<names_held>> names, with three or more at the 20\% cap in <<cap3>> of rebalances.
 
-\begin{figure}[H]\centering\includegraphics[width=0.66\textwidth]{equity_curve.png}
+\begin{figure}[H]\centering\includegraphics[width=0.56\textwidth]{equity_curve.png}
 \notecaption{\textbf{Figure 1.} Growth of \$1, 2010--2023, after costs (from \texttt{main.ipynb}).}\end{figure}
 
 \section{Is there a premium to capture?}
@@ -191,10 +195,10 @@ sub-periods, quintile portfolios and Fama--MacBeth regressions.
 the top-minus-bottom quintile earned <<q_mom>> a year (t = <<q_mom_t>>). No signal is significant in the full index.
 \item \textbf{The historical-mean signal is the growth rally.} It is the only significant signal in the top 50 (3-month
 IC <<ic_hm>>, t = <<ic_hm_t>>), but its IC is <<hm_1>>, <<hm_2>> and <<hm_3>> in 2003--09, 2010--16 and 2017--23; with the other
-signals as controls its Fama--MacBeth t-statistic is <<fm_hm_t>>. It is correlated $-0.35$ with book-to-price.
+signals as controls its Fama--MacBeth t-statistic is <<fm_hm_t>>. It is correlated <<corr_hm>> with book-to-price.
 \end{itemize}
 
-\begin{figure}[H]\centering\includegraphics[width=0.84\textwidth]{phase5_ic.png}
+\begin{figure}[H]\centering\includegraphics[width=0.72\textwidth]{phase5_ic.png}
 \notecaption{\textbf{Figure 2.} Mean 3-month rank IC by signal, 2003--2023, with 95\% intervals.}\end{figure}
 
 \section{Fixing the portfolio construction}
@@ -249,14 +253,15 @@ Sharpe-ratio difference is significant (smallest p-value <<p_min>>).
 \item \textbf{Deflated Sharpe ratio} (Bailey and L\'opez de Prado, 2014). The best information ratio, <<best_ir>>, exceeds the
 <<luck47>> that luck alone would give from 47 independent tries; the deflated Sharpe ratio is <<dsr47>>, or <<dsr_mid>>--<<dsr_hi>>
 allowing for how correlated the variants are (2--4 effective trials).
-\item \textbf{Overfitting} (Bailey et al., 2017). Within each group of variants against its own benchmark, the probability of
-backtest overfitting is <<pbo1>> and <<pbo2>>, and the in-sample winner's IR falls from about 0.5 to <<oos1>> and <<oos2>> out of sample.
+\item \textbf{Overfitting} (Bailey et al., 2017). The probability of backtest overfitting is <<pbo1>> for Phases~1--5 (judged against the S\&P proxy), <<pbo2>> for
+Phases~6--7 (judged against the top 50) and <<pbo3>> with all 47 pooled. The variants were grouped because they are
+judged against different benchmarks; the pooled figure lies between the two group figures. The in-sample winner's IR falls from about 0.5 to <<oos1>> and <<oos2>> out of sample (<<oos3>> pooled).
 \end{itemize}
 
-\begin{figure}[H]\centering\includegraphics[width=0.58\textwidth]{phase8_factor_tilts.png}
+\begin{figure}[H]\centering\includegraphics[width=0.5\textwidth]{phase8_factor_tilts.png}
 \notecaption{\textbf{Figure 3.} Factor loadings relative to the S\&P 500 proxy, 2010--2023, with 95\% intervals.}\end{figure}
 
-\begin{figure}[H]\centering\includegraphics[width=0.84\textwidth]{phase8_overfitting.png}
+\begin{figure}[H]\centering\includegraphics[width=0.72\textwidth]{phase8_overfitting.png}
 \notecaption{\textbf{Figure 4.} Information ratios of each variant in 2010--2016 and 2017--2023, by group.}\end{figure}
 
 \section{Conclusions}
@@ -267,8 +272,12 @@ forecasts into concentrated, high-turnover bets; a benchmark-relative optimiser 
 expresses the same forecasts as small, cheap tilts; risk forecasts for optimised portfolios fail when the risk model
 does not contain the alpha; and the best of many backtests is weak evidence until deflated.
 
-\textbf{Limitations.} Price returns only (no dividends); no sector data; linear transaction costs; one market and
-period (2003--2023); the 47 variants are a lower bound on what was tried. The natural next test is out-of-sample data
+\textbf{Limitations.} A stock that stops trading keeps its last price, a 0\% return. <<n_stopped>> index members stopped trading
+within a quarter in 2010--2023 (members with a price at a snapshot whose last price falls before the last trading day of
+that quarter); the baseline held <<n_held>> of them. Many are acquisitions, often at a premium, and some are failures. As a
+sensitivity test (not a trial), marking a stopped holding at $-100$\% on the next day changes the CAGR of the baseline from
+<<d_b0>> to <<d_b1>> and of the S\&P 500 proxy from <<d_s0>> to <<d_s1>>. Price returns only (no dividends); no sector data;
+linear transaction costs; one market and period (2003--2023); the 47 variants are a lower bound on what was tried. The natural next test is out-of-sample data
 from 2024 onwards, with the settings fixed now.
 
 \section*{References}
@@ -291,6 +300,21 @@ from 2024 onwards, with the settings fixed now.
 \end{description}
 \end{document}
 """
+
+
+def cagr(name, mark):
+    r = sens[(sens["portfolio"] == name) & sens["stopped holding marked at"].str.startswith(mark)]
+    return r["CAGR"].iloc[0]
+
+
+def count_tests() -> int:
+    """Number of unit tests, read from pytest's own collection so the note cannot go stale."""
+    out = subprocess.run([sys.executable, "-m", "pytest", "tests/", "--collect-only", "-q"], cwd=ROOT,
+                         capture_output=True, text=True).stdout
+    return int(out.strip().splitlines()[-1].split()[0])
+
+
+N_TESTS = count_tests()
 
 
 def build():
@@ -321,8 +345,14 @@ def build():
         "bias0": num(p7.loc["Phase 6: historical mean", "Bias statistic"]), "bias1": num(p7.loc["Historical mean, alpha-aligned risk model", "Bias statistic"]),
         "mom_t": num(att.loc["Baseline", "Mom t"], 1), "p_min": num(bp.min()),
         "best_ir": num(best_ir["IR (annual)"].iloc[0], 3), "luck47": num(best_ir["expected best IR by luck (annual)"].iloc[0], 3),
-        "pbo1": num(grp.iloc[0]["PBO"]), "pbo2": num(grp.iloc[1]["PBO"]),
+        "pbo1": num(grp.iloc[0]["PBO"]), "pbo2": num(grp.iloc[1]["PBO"]), "pbo3": num(grp.iloc[2]["PBO"]),
+        "oos3": num(grp.iloc[2]["in-sample winner: IR out of sample"]),
         "oos1": num(grp.iloc[0]["in-sample winner: IR out of sample"]), "oos2": num(grp.iloc[1]["in-sample winner: IR out of sample"]),
+        "n_tests": str(N_TESTS), "corr_hm": num(recheck["Correlation, historical mean vs book-to-price (mean monthly Spearman)"], 2), "arima000": pct(diag["ARIMA order (0,0,0), share"], 0), "names_held": f"{diag['Names held, median']:.0f}",
+        "cap3": pct(diag["Rebalances with 3 or more names at the 20% cap, share"], 0),
+        "n_stopped": str(int(stopped["members stopping within a quarter"])), "n_held": str(int(stopped["held by the baseline when they stopped"])),
+        "d_b0": pct(cagr("Baseline", "0%")), "d_b1": pct(cagr("Baseline", "-100%")),
+        "d_s0": pct(cagr("Cap-weight S&P 500", "0%")), "d_s1": pct(cagr("Cap-weight S&P 500", "-100%")),
         "table_baseline": table_baseline(), "table_construction": table_construction(), "table_inference": table_inference(),
     }
     tex = TEX

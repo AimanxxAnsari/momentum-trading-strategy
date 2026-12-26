@@ -6,7 +6,7 @@ and Black–Litterman weights, taken from a first backtest to a full research pi
 risk modelling, benchmark-relative portfolio construction, factor attribution and multiple-testing corrections.
 
 ![Python 3.11](https://img.shields.io/badge/python-3.11-2a78d6)
-![Unit tests: 37](https://img.shields.io/badge/unit%20tests-37%20passing-1baf7a)
+![Unit tests: 50](https://img.shields.io/badge/unit%20tests-50%20passing-1baf7a)
 [![Research note (PDF)](https://img.shields.io/badge/research%20note-PDF-eb6834)](note/research-note.pdf)
 
 > **Research note:** [`note/research-note.pdf`](note/research-note.pdf), 4 pages: question, method, results and limitations.
@@ -17,10 +17,10 @@ risk modelling, benchmark-relative portfolio construction, factor attribution an
 
 The strategy holds the 25 strongest 12-1 month momentum stocks among the 50 largest S&P 500 members, turns ARIMA
 return forecasts into Black–Litterman views and rebalances a max-Sharpe portfolio every quarter after costs.
-Over 2010–2023 it returned **12.2% a year against 11.1%** for an S&P 500 proxy.
+Over 2010–2023 it returned **12.2% a year against 10.9%** for an S&P 500 proxy.
 
 **That edge does not survive scrutiny.** With the actual T-bill rate its Sharpe ratio is **0.625 against the
-index's 0.640**. Relative to the index it is a momentum-and-growth factor tilt with no significant alpha. Across
+index's 0.634**. Relative to the index it is a momentum-and-growth factor tilt with no significant alpha. Across
 all **47 variants** tested, the best one fails the deflated Sharpe ratio test for having been picked among many,
 and the variants that looked best in one period did not stay best in the next.
 
@@ -30,12 +30,13 @@ and the variants that looked best in one period did not stay best in the next.
 
 | Finding | Evidence |
 |---|---|
-| **No momentum premium** in the S&P 500, 2003–2023 | 12-1 momentum's 3-month rank IC is −0.001 (t −0.06); its top-minus-bottom quintile earned −1.8% a year |
-| **The one predictive signal was a regime** | Each stock's historical mean return predicts the top 50 only in 2017–2023: IC 0.001, 0.034 and 0.136 in 2003–09, 2010–16 and 2017–23 |
-| **Max-Sharpe overreacts to weak signals** | The baseline trades 453% a year; a benchmark-relative optimiser with risk and cost penalties trades 28% for a Sharpe ratio of 0.54 (baseline 0.52) |
+| **No momentum premium** in the S&P 500, 2003–2023 | 12-1 momentum's 3-month rank IC is −0.001 (t −0.06); its top-minus-bottom quintile earned −1.9% a year |
+| **The one predictive signal was a regime** | Each stock's historical mean return predicts the top 50 only in 2017–2023: IC 0.001, 0.034 and 0.130 in 2003–09, 2010–16 and 2017–23 |
+| **Max-Sharpe overreacts to weak signals** | The baseline trades 456% a year; a benchmark-relative optimiser with risk and cost penalties trades 33% for a Sharpe ratio of 0.54 (baseline 0.52) |
 | **Volatility management fixes momentum's crashes** | Momentum factor: maximum drawdown −71.8% → −29.5%, worst month −33.6% → −11.3% |
-| **The edge is factor exposure, not skill** | Relative to the index: momentum loading +0.22 (t 10.5); factor alpha +0.69% a year (t 0.30) |
-| **Nothing survives multiple testing** | Best of 47 variants: deflated Sharpe ratio 0.65–0.85 (the usual bar is 0.95); in-sample winners fall to an IR of 0.01–0.12 out of sample |
+| **The edge is factor exposure, not skill** | Relative to the index: momentum loading +0.21 (t 10.0); factor alpha +0.84% a year (t 0.37) |
+| **Nothing survives multiple testing** | Best of 47 variants: deflated Sharpe ratio 0.71–0.90 (the usual bar is 0.95); in-sample winners fall to an IR of 0.06–0.17 out of sample |
+| **Probability of backtest overfitting (PBO)** | 0.43 for Phases 1–5 (against the S&P proxy), 0.63 for Phases 6–7 (against the top 50) and 0.57 with all 47 pooled. The variants are grouped because they are judged against different benchmarks; the pooled figure lies between the two group figures |
 
 ![No signal has a reliable premium in the S&P 500](images/phase5_ic.png)
 
@@ -45,7 +46,7 @@ and the variants that looked best in one period did not stay best in the next.
 
 | Area | Methods |
 |---|---|
-| **Data integrity** | Point-in-time universe from 168 quarterly constituent snapshots (no survivorship bias); duplicate listings resolved; look-ahead checks (book value lagged 3 months); walk-forward backtest with drifting holdings and transaction costs |
+| **Data integrity** | Point-in-time universe from 168 dated constituent files covering 97 quarters (no survivorship bias); duplicate listings resolved; look-ahead checks (book value lagged 3 months); walk-forward backtest with drifting holdings and transaction costs |
 | **Signal research** | Rank information coefficients with Newey–West t-statistics, sub-periods, quintile portfolios, Fama–MacBeth regressions; 12-1, 6-1, 52-week-high, residual and volatility-managed momentum |
 | **Expected returns** | Black–Litterman with He–Litterman uncertainty; ARIMA views; Grinold alphas (IC × volatility × score) with point-in-time IC estimates |
 | **Risk** | Ledoit–Wolf shrinkage; statistical factor risk model; forecast-vs-realised risk tests (bias statistic); alpha-aligned risk model |
@@ -54,7 +55,7 @@ and the variants that looked best in one period did not stay best in the next.
 
 ## Built to be checked
 
-* **A tested package.** All logic lives in [`mts/`](mts/), with 37 unit tests on synthetic data (Black–Litterman
+* **A tested package.** All logic lives in [`mts/`](mts/), with 50 unit tests on synthetic data (Black–Litterman
   identities, optimiser constraints, risk model, inference) that run without the proprietary data.
 * **Every number is traceable.** The tables behind the README, the docs and the research note are in
   [`results/`](results/); the note is generated from them by [`note/build_note.py`](note/build_note.py).
@@ -67,7 +68,7 @@ and the variants that looked best in one period did not stay best in the next.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest tests/          # 37 unit tests, no data needed
+python -m pytest tests/          # 50 unit tests, no data needed
 ```
 
 The backtests need Bloomberg price data that is not redistributable; the expected files and the full run order
@@ -83,3 +84,7 @@ are in [project structure and setup](docs/project-structure.md).
 | [Project phases](docs/phases.md) | What each phase did and found, task by task, including corrections |
 | [Project structure and setup](docs/project-structure.md) | Files, data, and how to run everything |
 | [Next steps](docs/next-steps.md) | Ideas, and which have been done |
+
+## Licence
+
+The code is released under the MIT licence ([LICENSE](LICENSE)). The Bloomberg data is not included and is not redistributable. The Fama-French data remains under its providers' terms.

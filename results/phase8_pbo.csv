@@ -1,7 +1,7 @@
 ,value
-PBO,0.7027195027195027
+PBO,0.5663558663558663
 splits,12870.0
 trials,47.0
-median logit,-0.6931471805599454
-"best in-sample Sharpe, in sample (mean)",0.5122317679855577
-"best in-sample Sharpe, out of sample (mean)",0.06921096955920301
+median logit,-0.33647223662121273
+"best in-sample Sharpe, in sample (mean)",0.5345874918989588
+"best in-sample Sharpe, out of sample (mean)",0.11374358253604688

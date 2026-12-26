@@ -1,0 +1,9 @@
+metric,value
+ARIMA models used by the baseline (count),2796.0
+"ARIMA order (0,0,0), share",0.6251788268955651
+"ARIMA order (0,0,1), share",0.1223175965665236
+"Names held, median",7.0
+"Rebalances with 3 or more names at the 20% cap, share",0.6964285714285714
+Beta vs S&P 500 proxy,1.0189480138741518
+Alpha vs S&P 500 proxy (annual),0.015115203375658283
+Alpha t-statistic (Newey-West),0.5825029947384216
