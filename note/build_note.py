@@ -144,7 +144,7 @@ TEX = r"""\documentclass[10pt,a4paper]{article}
 \noindent A long-only strategy selects the 25 strongest 12--1 month momentum stocks among the 50 largest S\&P 500
 members, turns ARIMA return forecasts into Black--Litterman views and holds a max-Sharpe portfolio, rebalanced
 quarterly with transaction costs. Over 2010--2023 it returned <<b_cagr>> a year against <<sp_cagr>> for an
-S\&P 500 proxy, but the gap is risk and factor exposure, not skill. Signal research detects no momentum premium in the
+S\&P 500 proxy, but the gap is not statistically distinguishable from zero, and no significant alpha is detected beyond factor exposure. Signal research detects no momentum premium in the
 S\&P 500 over 2003--2023 (the interval is too wide to rule one out, Section~\ref{sec:revision}); the one signal with predictive power in the top 50 (each stock's historical mean return)
 comes from the 2017--2023 growth rally. Fixing the portfolio construction with Grinold alphas, a factor risk model
 and a benchmark-relative optimiser cuts turnover from <<b_to>> to <<a_to>> a year and leaves the strategy earning
