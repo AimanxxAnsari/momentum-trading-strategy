@@ -1,5 +1,5 @@
 \documentclass[10pt,a4paper]{article}
-\usepackage[margin=2.1cm]{geometry}
+\usepackage[margin=1.9cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,booktabs,graphicx,amsmath,xcolor,tabularx,float}
 \usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!60!black,citecolor=black]{hyperref}
@@ -18,8 +18,8 @@
 \noindent A long-only strategy selects the 25 strongest 12--1 month momentum stocks among the 50 largest S\&P 500
 members, turns ARIMA return forecasts into Black--Litterman views and holds a max-Sharpe portfolio, rebalanced
 quarterly with transaction costs. Over 2010--2023 it returned 12.2\% a year against 10.9\% for an
-S\&P 500 proxy, but the gap is risk and factor exposure, not skill. Signal research finds no momentum premium in the
-S\&P 500 over 2003--2023; the one signal with predictive power in the top 50 (each stock's historical mean return)
+S\&P 500 proxy, but the gap is not statistically distinguishable from zero, and no significant alpha is detected beyond factor exposure. Signal research detects no momentum premium in the
+S\&P 500 over 2003--2023 (the interval is too wide to rule one out, Section~\ref{sec:revision}); the one signal with predictive power in the top 50 (each stock's historical mean return)
 comes from the 2017--2023 growth rally. Fixing the portfolio construction with Grinold alphas, a factor risk model
 and a benchmark-relative optimiser cuts turnover from 456\% to 33\% a year and leaves the strategy earning
 about its benchmark. With the actual T-bill rate the strategy's Sharpe ratio is 0.625 against 0.634.
@@ -41,7 +41,7 @@ Phases~1--7.
 \textbf{Design.} Every decision uses only data available on the rebalance date (the last trading day of each
 quarter); holdings drift between rebalances; every portfolio, benchmarks included, pays 10\,bps per unit traded.
 The analysis was built up in eight phases, each reported in its own notebook; the code is a tested Python package
-(50 unit tests on synthetic data). All 47 variants of the strategy that were run are kept and corrected for in
+(66 unit tests on synthetic data). All 47 variants of the strategy that were run are kept and corrected for in
 Section~\ref{sec:inference}.
 
 \section{The baseline strategy}
@@ -65,7 +65,7 @@ turnover rises about sevenfold. Two diagnostics explain why: 63\% of the fitted 
 ``forecasts'' are mostly each stock's historical mean return; and the optimiser concentrates the portfolio into a
 median of 7 names, with three or more at the 20\% cap in 70\% of rebalances.
 
-\begin{figure}[H]\centering\includegraphics[width=0.56\textwidth]{equity_curve.png}
+\begin{figure}[H]\centering\includegraphics[width=0.48\textwidth]{equity_curve.png}
 \notecaption{\textbf{Figure 1.} Growth of \$1, 2010--2023, after costs (from \texttt{main.ipynb}).}\end{figure}
 
 \section{Is there a premium to capture?}
@@ -73,14 +73,14 @@ Eight signals were tested on their own, monthly over 2003--2023, for the whole p
 largest members: rank information coefficients (IC) at 1--12 month horizons with Newey--West t-statistics, three
 sub-periods, quintile portfolios and Fama--MacBeth regressions.
 \begin{itemize}\setlength\itemsep{1pt}
-\item \textbf{No momentum premium.} For 12--1 momentum in the S\&P 500 the 3-month IC is $-$0.001 (t = $-$0.06) and
-the top-minus-bottom quintile earned $-$1.9\% a year (t = $-$0.42). No signal is significant in the full index.
+\item \textbf{No momentum premium detected.} For 12--1 momentum in the S\&P 500 the 3-month IC is $-$0.001 (t = $-$0.06) and
+the top-minus-bottom quintile earned $-$1.9\% a year (t = $-$0.42), with a 95\% interval of $-$10.5\% to +6.8\%. No signal is significant in the full index. An interval this wide cannot rule out a normal-sized premium (Section~\ref{sec:revision}).
 \item \textbf{The historical-mean signal is the growth rally.} It is the only significant signal in the top 50 (3-month
 IC 0.054, t = 2.5), but its IC is +0.001, +0.034 and +0.130 in 2003--09, 2010--16 and 2017--23; with the other
 signals as controls its Fama--MacBeth t-statistic is 1.18. It is correlated $-$0.34 with book-to-price.
 \end{itemize}
 
-\begin{figure}[H]\centering\includegraphics[width=0.72\textwidth]{phase5_ic.png}
+\begin{figure}[H]\centering\includegraphics[width=0.62\textwidth]{phase5_ic.png}
 \notecaption{\textbf{Figure 2.} Mean 3-month rank IC by signal, 2003--2023, with 95\% intervals.}\end{figure}
 
 \section{Fixing the portfolio construction}
@@ -113,7 +113,7 @@ problem is solved; what it reveals is that the alphas are worth very little.
 Two standard momentum refinements were also tested. Volatility management (Barroso and Santa-Clara, 2015) transforms
 the long-short momentum factor: maximum drawdown $-$71.8\% $\rightarrow$ $-$29.5\%, worst month $-$33.6\% $\rightarrow$
 $-$11.3\%, Sharpe ratio $-$0.06 $\rightarrow$ 0.30 (t = 1.47). Residual momentum (Blitz et al., 2011) is steadier
-than 12--1 momentum in the top 50 but has no premium in the S\&P 500. Neither helps the long-only top-50 portfolio.
+than 12--1 momentum in the top 50 but has no premium detected in the S\&P 500. Neither helps the long-only top-50 portfolio.
 The risk model's tracking-error forecasts were accurate for random portfolios (bias statistic 0.98) and specific
 risk (0.98) but too low for optimised ones; adding the alpha as a risk factor (Lee and Stefek, 2008) brings the
 historical-mean portfolio from 1.14 to 1.07.
@@ -126,6 +126,7 @@ them. Sharpe-ratio differences are tested with a circular block bootstrap (21-da
 \begin{table}[H]\centering\small
 \notecaption{\textbf{Table 3.} Inference, 2010--2023. Factor alpha and loadings: regression of returns relative to the
 S\&P 500 proxy on the Fama--French five factors plus momentum, Newey--West t-statistics.}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrr}\toprule
 & Sharpe & Difference & Bootstrap & Factor alpha & Momentum & Investment\\
 & (T-bill) & vs S\&P 500 & p & a year (t) & loading & (CMA) loading\\\midrule
@@ -133,7 +134,7 @@ Baseline & 0.625 & $-$0.008 & 0.95 & +0.84\% (+0.37) & +0.21 & $-$0.27 \\
 Best by Sharpe and by IR: max weight 10\% & 0.735 & +0.101 & 0.36 & +2.11\% (+1.23) & +0.20 & $-$0.16 \\
 ARIMA views corrected & 0.705 & +0.072 & 0.61 & +2.61\% (+1.11) & +0.23 & $-$0.35 \\
 Benchmark-relative, historical mean & 0.655 & +0.022 & 0.71 & +0.32\% (+0.40) & +0.04 & $-$0.13 \\
-\bottomrule\end{tabular}
+\bottomrule\end{tabular}}
 \end{table}
 \vspace{-0.3cm}
 \begin{itemize}\setlength\itemsep{1pt}
@@ -148,14 +149,29 @@ Phases~6--7 (judged against the top 50) and 0.57 with all 47 pooled. The variant
 judged against different benchmarks; the pooled figure lies between the two group figures. The in-sample winner's IR falls from about 0.5 to 0.17 and 0.06 out of sample (0.11 pooled).
 \end{itemize}
 
-\begin{figure}[H]\centering\includegraphics[width=0.5\textwidth]{phase8_factor_tilts.png}
+\begin{figure}[H]\centering\includegraphics[width=0.44\textwidth]{phase8_factor_tilts.png}
 \notecaption{\textbf{Figure 3.} Factor loadings relative to the S\&P 500 proxy, 2010--2023, with 95\% intervals.}\end{figure}
 
-\begin{figure}[H]\centering\includegraphics[width=0.72\textwidth]{phase8_overfitting.png}
+\begin{figure}[H]\centering\includegraphics[width=0.62\textwidth]{phase8_overfitting.png}
 \notecaption{\textbf{Figure 4.} Information ratios of each variant in 2010--2016 and 2017--2023, by group.}\end{figure}
 
+\section{Added in revision round 1 (post-registration)}\label{sec:revision}
+These checks were added after the v1.1.0 tag. They change no earlier result.
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{The backtest could not have detected a realistic edge.} The baseline's measured active return over the S\&P 500
+proxy is 1.7\% a year, with a 95\% interval of $-$3.6\% to +7.0\%. At 80\% power the smallest outperformance the test
+could find is 6.7\% a year with a one-sided 5\% test and 7.6\% with a two-sided one. The t statistic is the plain one from
+daily active returns, without an autocorrelation correction.
+\item \textbf{No premium detected is not no premium.} The 12--1 quintile spread averaged $-$1.9\% a year with a 95\% interval of
+$-$10.5\% to +6.8\%; the smallest detectable spread is 11.0\% one-sided. This is the quintile spread, a different quantity from the outperformance over the index above. An interval this wide cannot rule out a normal-sized
+premium.
+\item \textbf{The standard US momentum factor over 2003--2023 is also near zero.} From this repo's pinned daily factor file, compounded to
+months, it earned 0.13\% a year (t = 0.04). The monthly file in the companion cross-sectional-anomalies repo gives $-$0.28\% a year
+(t = $-$0.08), taken from that repo's \path{results/revision_costs_us_momentum.csv}. Both are close to zero, and the figure depends on the source file.
+\end{itemize}
+
 \section{Conclusions}
-Large-cap momentum offered no premium in 2003--2023, and the strategy's apparent edge over the S\&P 500 is a
+Large-cap momentum showed no detectable premium in 2003--2023 (which is not proof that none exists), and the strategy's apparent edge over the S\&P 500 is a
 momentum-and-growth tilt that disappears under factor attribution, the actual risk-free rate and corrections for
 the number of variants tried. The more durable lessons are methodological: a max-Sharpe optimiser converts weak
 forecasts into concentrated, high-turnover bets; a benchmark-relative optimiser with risk and cost penalties

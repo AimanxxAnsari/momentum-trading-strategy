@@ -31,7 +31,7 @@ These checks were run on the pipeline (2010–2023, top-50 universe, after 10 bp
 |---|---|
 | Evaluate each signal on its own before building portfolios | Standard practice: IC, IC decay at 1, 3, 6 and 12 months, quintile long-short spreads, and how often the signal's ranking changes |
 | Follow up the historical-mean IC | Control for size and sector, and test 2003–2009, to see whether it is real skill or just the mega-cap tech decade |
-| ~~Other momentum definitions~~ | Done: 6-1 and 52-week high (Phase 5), residual momentum (Phase 7); none has a premium in the S&P 500 |
+| ~~Other momentum definitions~~ | Done: 6-1 and 52-week high (Phase 5), residual momentum (Phase 7); none has a premium detected in the S&P 500 |
 | ~~Volatility-scaled momentum~~ | Done in Phase 7: removes the factor's crashes, adds nothing to the long-only top-50 portfolio |
 | Multi-factor model with book-to-price | Value and momentum tend to be negatively correlated, so combining them usually gives a smoother result than either alone. `EPS` is empty in the data, so value is book-to-price only (lagged 3 months; see Phase 5) |
 | Market trend filter | Hold cash or the index when the S&P 500 is below its 200-day average, to avoid momentum's worst periods |

@@ -82,6 +82,12 @@ def boot_row(name):
     return boot.loc[[i for i in boot.index if i.startswith(f"{name}  vs  Cap-weight S&P 500")][0]]
 
 
+rp = csv("revision_power")
+rp_sp = rp[(rp["measure"].str.startswith("long-short")) & (rp["universe"] == "S&P 500") & (rp["signal"] == "mom_12_1")].iloc[0]
+rp_act = rp[(rp["measure"].str.startswith("active return")) & rp["signal"].str.startswith("baseline (after the A1")].iloc[0]
+mf = csv("revision_momentum_factor").iloc[0]
+
+
 # -- tables ---------------------------------------------------------------------------------------
 def table_baseline():
     rows = [("Strategy (baseline)", base, sh.loc["Baseline", "Sharpe, T-bill"]),
@@ -119,7 +125,7 @@ def table_inference():
 
 # -- document --------------------------------------------------------------------------------------
 TEX = r"""\documentclass[10pt,a4paper]{article}
-\usepackage[margin=2.1cm]{geometry}
+\usepackage[margin=1.9cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,booktabs,graphicx,amsmath,xcolor,tabularx,float}
 \usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!60!black,citecolor=black]{hyperref}
@@ -138,8 +144,8 @@ TEX = r"""\documentclass[10pt,a4paper]{article}
 \noindent A long-only strategy selects the 25 strongest 12--1 month momentum stocks among the 50 largest S\&P 500
 members, turns ARIMA return forecasts into Black--Litterman views and holds a max-Sharpe portfolio, rebalanced
 quarterly with transaction costs. Over 2010--2023 it returned <<b_cagr>> a year against <<sp_cagr>> for an
-S\&P 500 proxy, but the gap is risk and factor exposure, not skill. Signal research finds no momentum premium in the
-S\&P 500 over 2003--2023; the one signal with predictive power in the top 50 (each stock's historical mean return)
+S\&P 500 proxy, but the gap is not statistically distinguishable from zero, and no significant alpha is detected beyond factor exposure. Signal research detects no momentum premium in the
+S\&P 500 over 2003--2023 (the interval is too wide to rule one out, Section~\ref{sec:revision}); the one signal with predictive power in the top 50 (each stock's historical mean return)
 comes from the 2017--2023 growth rally. Fixing the portfolio construction with Grinold alphas, a factor risk model
 and a benchmark-relative optimiser cuts turnover from <<b_to>> to <<a_to>> a year and leaves the strategy earning
 about its benchmark. With the actual T-bill rate the strategy's Sharpe ratio is <<b_sh_tb>> against <<sp_sh_tb>>.
@@ -183,7 +189,7 @@ turnover rises about sevenfold. Two diagnostics explain why: <<arima000>> of the
 ``forecasts'' are mostly each stock's historical mean return; and the optimiser concentrates the portfolio into a
 median of <<names_held>> names, with three or more at the 20\% cap in <<cap3>> of rebalances.
 
-\begin{figure}[H]\centering\includegraphics[width=0.56\textwidth]{equity_curve.png}
+\begin{figure}[H]\centering\includegraphics[width=0.48\textwidth]{equity_curve.png}
 \notecaption{\textbf{Figure 1.} Growth of \$1, 2010--2023, after costs (from \texttt{main.ipynb}).}\end{figure}
 
 \section{Is there a premium to capture?}
@@ -191,14 +197,14 @@ Eight signals were tested on their own, monthly over 2003--2023, for the whole p
 largest members: rank information coefficients (IC) at 1--12 month horizons with Newey--West t-statistics, three
 sub-periods, quintile portfolios and Fama--MacBeth regressions.
 \begin{itemize}\setlength\itemsep{1pt}
-\item \textbf{No momentum premium.} For 12--1 momentum in the S\&P 500 the 3-month IC is <<ic_mom>> (t = <<ic_mom_t>>) and
-the top-minus-bottom quintile earned <<q_mom>> a year (t = <<q_mom_t>>). No signal is significant in the full index.
+\item \textbf{No momentum premium detected.} For 12--1 momentum in the S\&P 500 the 3-month IC is <<ic_mom>> (t = <<ic_mom_t>>) and
+the top-minus-bottom quintile earned <<q_mom>> a year (t = <<q_mom_t>>), with a 95\% interval of <<sp_lo>> to <<sp_hi>>. No signal is significant in the full index. An interval this wide cannot rule out a normal-sized premium (Section~\ref{sec:revision}).
 \item \textbf{The historical-mean signal is the growth rally.} It is the only significant signal in the top 50 (3-month
 IC <<ic_hm>>, t = <<ic_hm_t>>), but its IC is <<hm_1>>, <<hm_2>> and <<hm_3>> in 2003--09, 2010--16 and 2017--23; with the other
 signals as controls its Fama--MacBeth t-statistic is <<fm_hm_t>>. It is correlated <<corr_hm>> with book-to-price.
 \end{itemize}
 
-\begin{figure}[H]\centering\includegraphics[width=0.72\textwidth]{phase5_ic.png}
+\begin{figure}[H]\centering\includegraphics[width=0.62\textwidth]{phase5_ic.png}
 \notecaption{\textbf{Figure 2.} Mean 3-month rank IC by signal, 2003--2023, with 95\% intervals.}\end{figure}
 
 \section{Fixing the portfolio construction}
@@ -226,7 +232,7 @@ problem is solved; what it reveals is that the alphas are worth very little.
 Two standard momentum refinements were also tested. Volatility management (Barroso and Santa-Clara, 2015) transforms
 the long-short momentum factor: maximum drawdown <<vm_dd0>> $\rightarrow$ <<vm_dd1>>, worst month <<vm_w0>> $\rightarrow$
 <<vm_w1>>, Sharpe ratio <<vm_s0>> $\rightarrow$ <<vm_s1>> (t = <<vm_t>>). Residual momentum (Blitz et al., 2011) is steadier
-than 12--1 momentum in the top 50 but has no premium in the S\&P 500. Neither helps the long-only top-50 portfolio.
+than 12--1 momentum in the top 50 but has no premium detected in the S\&P 500. Neither helps the long-only top-50 portfolio.
 The risk model's tracking-error forecasts were accurate for random portfolios (bias statistic <<chk_rand>>) and specific
 risk (<<chk_spec>>) but too low for optimised ones; adding the alpha as a risk factor (Lee and Stefek, 2008) brings the
 historical-mean portfolio from <<bias0>> to <<bias1>>.
@@ -239,11 +245,12 @@ them. Sharpe-ratio differences are tested with a circular block bootstrap (21-da
 \begin{table}[H]\centering\small
 \notecaption{\textbf{Table 3.} Inference, 2010--2023. Factor alpha and loadings: regression of returns relative to the
 S\&P 500 proxy on the Fama--French five factors plus momentum, Newey--West t-statistics.}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrr}\toprule
 & Sharpe & Difference & Bootstrap & Factor alpha & Momentum & Investment\\
 & (T-bill) & vs S\&P 500 & p & a year (t) & loading & (CMA) loading\\\midrule
 <<table_inference>>
-\bottomrule\end{tabular}
+\bottomrule\end{tabular}}
 \end{table}
 \vspace{-0.3cm}
 \begin{itemize}\setlength\itemsep{1pt}
@@ -258,14 +265,29 @@ Phases~6--7 (judged against the top 50) and <<pbo3>> with all 47 pooled. The var
 judged against different benchmarks; the pooled figure lies between the two group figures. The in-sample winner's IR falls from about 0.5 to <<oos1>> and <<oos2>> out of sample (<<oos3>> pooled).
 \end{itemize}
 
-\begin{figure}[H]\centering\includegraphics[width=0.5\textwidth]{phase8_factor_tilts.png}
+\begin{figure}[H]\centering\includegraphics[width=0.44\textwidth]{phase8_factor_tilts.png}
 \notecaption{\textbf{Figure 3.} Factor loadings relative to the S\&P 500 proxy, 2010--2023, with 95\% intervals.}\end{figure}
 
-\begin{figure}[H]\centering\includegraphics[width=0.72\textwidth]{phase8_overfitting.png}
+\begin{figure}[H]\centering\includegraphics[width=0.62\textwidth]{phase8_overfitting.png}
 \notecaption{\textbf{Figure 4.} Information ratios of each variant in 2010--2016 and 2017--2023, by group.}\end{figure}
 
+\section{Added in revision round 1 (post-registration)}\label{sec:revision}
+These checks were added after the v1.1.0 tag. They change no earlier result.
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{The backtest could not have detected a realistic edge.} The baseline's measured active return over the S\&P 500
+proxy is <<act_mean>> a year, with a 95\% interval of <<act_lo>> to <<act_hi>>. At 80\% power the smallest outperformance the test
+could find is <<act_det1>> a year with a one-sided 5\% test and <<act_det2>> with a two-sided one. The t statistic is the plain one from
+daily active returns, without an autocorrelation correction.
+\item \textbf{No premium detected is not no premium.} The 12--1 quintile spread averaged <<sp_mean>> a year with a 95\% interval of
+<<sp_lo>> to <<sp_hi>>; the smallest detectable spread is <<sp_det1>> one-sided. This is the quintile spread, a different quantity from the outperformance over the index above. An interval this wide cannot rule out a normal-sized
+premium.
+\item \textbf{The standard US momentum factor over 2003--2023 is also near zero.} From this repo's pinned daily factor file, compounded to
+months, it earned <<mf_mean>> a year (t = <<mf_t>>). The monthly file in the companion cross-sectional-anomalies repo gives $-$0.28\% a year
+(t = $-$0.08), taken from that repo's \path{results/revision_costs_us_momentum.csv}. Both are close to zero, and the figure depends on the source file.
+\end{itemize}
+
 \section{Conclusions}
-Large-cap momentum offered no premium in 2003--2023, and the strategy's apparent edge over the S\&P 500 is a
+Large-cap momentum showed no detectable premium in 2003--2023 (which is not proof that none exists), and the strategy's apparent edge over the S\&P 500 is a
 momentum-and-growth tilt that disappears under factor attribution, the actual risk-free rate and corrections for
 the number of variants tried. The more durable lessons are methodological: a max-Sharpe optimiser converts weak
 forecasts into concentrated, high-turnover bets; a benchmark-relative optimiser with risk and cost penalties
@@ -353,6 +375,11 @@ def build():
         "n_stopped": str(int(stopped["members stopping within a quarter"])), "n_held": str(int(stopped["held by the baseline when they stopped"])),
         "d_b0": pct(cagr("Baseline", "0%")), "d_b1": pct(cagr("Baseline", "-100%")),
         "d_s0": pct(cagr("Cap-weight S&P 500", "0%")), "d_s1": pct(cagr("Cap-weight S&P 500", "-100%")),
+        "sp_mean": pct(rp_sp["mean_annual"], 1, True), "sp_lo": pct(rp_sp["ci95_low"], 1, True), "sp_hi": pct(rp_sp["ci95_high"], 1, True),
+        "sp_det1": pct(rp_sp["detectable_annual_80pct_power"], 1),
+        "act_mean": pct(rp_act["mean_annual"], 1), "act_lo": pct(rp_act["ci95_low"], 1, True), "act_hi": pct(rp_act["ci95_high"], 1, True),
+        "act_det1": pct(rp_act["detectable_annual_80pct_power"], 1), "act_det2": pct(rp_act["detectable_two_sided_pct"] / 100, 1),
+        "mf_mean": pct(mf["mean_pct_a_year"] / 100, 2), "mf_t": num(mf["t"], 2),
         "table_baseline": table_baseline(), "table_construction": table_construction(), "table_inference": table_inference(),
     }
     tex = TEX
