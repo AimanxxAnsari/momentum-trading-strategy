@@ -1,0 +1,2 @@
+label,series,source,first_month,last_month,n_months,nw_lags,estimate_bps,se_bps,t,p_one_sided,mean_pct_a_year
+post-registration,"US momentum factor (French Mom, long-short, before costs)","this repo's pinned daily file, compounded to months",2003-01,2023-12,252,4,1.1139761559379757,29.52930171718364,0.03772443272133769,0.48495369768236757,0.13367713871255707

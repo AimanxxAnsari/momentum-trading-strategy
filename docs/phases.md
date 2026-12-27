@@ -75,7 +75,7 @@ The notebook also went from 18MB to under 1MB: it now has 5 summary charts inste
 
 | # | Task | Outcome |
 |---|------|---------|
-| 5.1 | Test each signal on its own | Eight signals, monthly 2003–2023, full S&P 500 and top 50: rank IC at 1/3/6/12 months with Newey-West t-statistics, three sub-periods, quintile portfolios, Fama-MacBeth regressions. No momentum premium; the historical-mean IC comes from 2017–2023 and is not significant after controls |
+| 5.1 | Test each signal on its own | Eight signals, monthly 2003–2023, full S&P 500 and top 50: rank IC at 1/3/6/12 months with Newey-West t-statistics, three sub-periods, quintile portfolios, Fama-MacBeth regressions. No momentum premium detected (the 12-1 spread's 95% interval is −10.5% to +6.8% a year, too wide to rule one out); the historical-mean IC comes from 2017–2023 and is not significant after controls |
 | 5.2 | Grinold alphas into Black-Litterman | alpha = IC × volatility × z-score with point-in-time IC estimates; prior over all 50 stocks; transfer coefficient measured (about 0.71). Backtested 2010–2023 and 2005–2023 |
 | 5.3 | Check the data before using it | Prices are split-adjusted; `EPS` is empty; book value has about one quarter of look-ahead, so it is lagged |
 | 5.4 | Correct the ARIMA views from median to expected returns | Found in review: e^(4m) − 1 understates the expected return by about σ²/2. Tested as a variant (Sharpe 0.52 → 0.60); `main.ipynb` itself is unchanged |
@@ -93,7 +93,7 @@ The notebook also went from 18MB to under 1MB: it now has 5 summary charts inste
 
 | # | Task | Outcome |
 |---|------|---------|
-| 7.1 | Residual momentum | 36-month market-model residuals, 12-1 window, scaled by residual volatility. Steadier than 12-1 momentum in the top 50, no premium in the S&P 500 |
+| 7.1 | Residual momentum | 36-month market-model residuals, 12-1 window, scaled by residual volatility. Steadier than 12-1 momentum in the top 50, no premium detected in the S&P 500 |
 | 7.2 | Volatility-managed momentum | Momentum factor: drawdown −71.8% → −29.5%, Sharpe −0.06 → 0.30 (t 1.47). No effect in the long-only portfolio |
 | 7.3 | Exponentially weighted risk model | Half-lives of 126, 63 and 42 days make the forecasts slightly worse; it was the wrong diagnosis in Phase 6 |
 | 7.4 | Diagnose the risk forecasts | Accurate for random portfolios (0.98) and specific risk (0.98); the alpha-aligned model fixes the historical-mean portfolio (1.14 → 1.07); momentum's error (1.23) comes from two extreme quarters |

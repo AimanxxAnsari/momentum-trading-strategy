@@ -75,9 +75,10 @@ Monthly, 2003–2023, point-in-time S&P 500 (about 500 stocks) and its 50 larges
 
 ![Rank IC by signal](../images/phase5_ic.png)
 
-* **No momentum premium.** In the full S&P 500 no signal has a significant information coefficient (IC) at
-  1, 3, 6 or 12 months. 12-1 momentum's top-minus-bottom quintile earned −1.9% a year (t −0.42); it crashed
-  in the 2009 rebound and never recovered.
+* **No premium detected.** In the full S&P 500 no signal has a significant information coefficient (IC) at
+  1, 3, 6 or 12 months. 12-1 momentum's top-minus-bottom quintile earned −1.9% a year (t −0.42), with a 95%
+  interval of −10.5% to +6.8% (added in revision round 1, post-registration; see the section below); it crashed
+  in the 2009 rebound and never recovered. An interval this wide cannot rule out a normal-sized premium.
 * **The historical-mean signal is the 2017–2023 growth rally.** It is the only significant signal in the top 50
   (3-month IC 0.054, t 2.5), but its IC is 0.001 in 2003–2009, 0.034 in 2010–2016 and 0.130 in 2017–2023, and
   it falls to t 1.18 once momentum, size, volatility, value and reversal are controlled for (Fama-MacBeth). It
@@ -163,7 +164,7 @@ most 2×) on the S&P 500 top-minus-bottom momentum quintile, 245 months, before 
   reproducing the paper; the higher return is not significant (t 1.47).
 * **Residual momentum** (Blitz, Huij & Martens 2011; market factor only) is steadier than 12-1 momentum in the
   top 50 (3-month IC positive in all three sub-periods; quintile spread +4.7% a year, t 1.67) but has no premium
-  in the full S&P 500 and adds nothing once 12-1 momentum is controlled for.
+  detected in the full S&P 500 and adds nothing once 12-1 momentum is controlled for.
 * **Neither helps the long-only top-50 portfolio:** through the Phase 6 optimiser they earn +0.0% and +0.1% a year
   against the cap-weighted top 50. There is no momentum information there to scale.
 * **The risk model was accurate all along.** Exponential weighting, Phase 6's suggested fix, makes the
@@ -214,6 +215,25 @@ from [Kenneth French's data library](https://mba.tuck.dartmouth.edu/pages/facult
 ![Do the trials that did best in 2010–2016 also do best in 2017–2023?](../images/phase8_overfitting.png)
 
 ---
+
+## Revision round 1 (post-registration)
+
+Added after the v1.1.0 tag. No earlier result changes. Code: `scripts/revision_power.py` and
+`scripts/revision_momentum_factor.py`; tables: `results/revision_power.csv` and `results/revision_momentum_factor.csv`.
+
+* **Power against the index.** The baseline's active return over the S&P 500 proxy is 1.7% a year with a 95%
+  interval of −3.6% to +7.0%. At 80% power the smallest outperformance the test could detect is 6.7% a year with a
+  one-sided 5% test and 7.6% with a two-sided one. So the backtest could not have detected a realistic edge. The t
+  statistic is the plain one from daily active returns, without an autocorrelation correction.
+* **Power for the quintile spread (a different quantity).** The 12-1 spread in the S&P 500 averaged −1.9% a year
+  with a 95% interval of −10.5% to +6.8%; the smallest detectable spread is 11.0% a year one-sided and 12.3%
+  two-sided. This is "no premium detected", not "no premium": an interval this wide cannot rule out a
+  normal-sized premium.
+* **Outside comparison.** The standard US momentum factor over 2003 to 2023 earned 0.13% a year (t 0.04) from this
+  repo's pinned daily factor file compounded to months (`results/revision_momentum_factor.csv`, equal to the
+  companion repo's row for the same file). The companion cross-sectional-anomalies repo's monthly file gives
+  −0.28% a year (t −0.08) (`results/revision_costs_us_momentum.csv` there). Both are close to zero, and the figure
+  depends on the source file.
 
 ## Correction: share classes counted twice
 
